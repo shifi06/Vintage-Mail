@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sepucuk Surat — Vintage Mail</title>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,500&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+  --paper:#EADDBB; --paper-light:#F5ECD4; --ink:#3B2A1A; --ink-soft:#5c452c;
+  --wine:#6E2A22; --sage:#55603A; --gold:#93672A;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+body{
+  background:var(--paper);
+  font-family:'Cormorant Garamond',serif;
+  color:var(--ink);
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:24px 16px;
+  overflow-x:hidden;
+}
+.wrap{
+  max-width:380px;
+  width:100%;
+  margin:auto;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+}
+
+/* Envelope Container */
+.envelope-wrap{
+  width:100%;
+  max-width:240px;
+  margin:0 auto;
+  text-align:center;
+  position:relative;
+  cursor:pointer;
+  transition:all 0.4s ease;
+}
+.envelope-wrap .front{
+  border-radius:6px;
+  box-shadow:0 10px 22px rgba(45,32,18,.35);
+  transition:transform 0.3s ease;
+  width:100%;
+  display:block;
+}
+.envelope-wrap:hover .front{
+  transform:scale(1.03);
+}
+.envelope-prangko{
+  position:absolute;
+  top:10px;
+  right:14px;
+  width:36px;
+  height:44px;
+  object-fit:cover;
+  border-radius:2px;
+  box-shadow:0 2px 6px rgba(0,0,0,0.35);
+  transform:rotate(-4deg);
+  z-index:2;
+}
+.envelope-wax{
+  position:absolute;
+  top:50%;
+  left:50%;
+  width:62px;
+  height:62px;
+  object-fit:contain;
+  transform:translate(-50%, -50%);
+  filter:drop-shadow(0 4px 8px rgba(0,0,0,0.4));
+  z-index:3;
+}
+.envelope-wrap.open{
+  display:none;
+}
+
+/* Scroll Letter / Paper Styles */
+.scroll-letter{
+  width:100%;
+  max-width:340px;
+  margin:0 auto;
+  position:relative;
+  display:none;
+  opacity:0;
+}
+.scroll-letter.show{
+  display:block;
+  opacity:1;
+  animation:fadeInScroll 0.6s ease forwards;
+}
+@keyframes fadeInScroll {
+  from { opacity: 0; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* Base Paper Layouts */
+.scroll-inner{
+  position:relative;
+  width:100%;
+}
+.scroll-inner img.scroll-bg{
+  width:100%;
+  display:block;
+  filter:drop-shadow(0 8px 16px rgba(45,32,18,.3));
+}
+.scroll-text-zone{
+  position:absolute;
+  left:22%;
+  right:21%;
+  top:18%;
+  bottom:23%;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  text-align:left;
+  padding:0 4px;
+  scrollbar-width:thin;
+  scrollbar-color:#6E2A2277 transparent;
+}
+.scroll-text-zone::-webkit-scrollbar{width:4px;}
+.scroll-text-zone::-webkit-scrollbar-thumb{background:#6E2A2277; border-radius:4px;}
+.scroll-text-zone .ld{
+  font-family:'Special Elite',monospace;
+  font-size:0.6rem;
+  color:var(--wine);
+  margin-bottom:4px;
+}
+.scroll-text-zone p{
+  font-size:0.86rem;
+  line-height:1.5;
+  color:var(--ink-soft);
+  word-break:break-word;
+  overflow-wrap:break-word;
+  white-space:pre-wrap;
+}
+
+/* Dynamic Paper Themes for read.html */
+.paper-card{
+  width:100%;
+  border-radius:6px;
+  padding:24px 20px;
+  position:relative;
+  min-height:360px;
+  box-shadow:0 10px 24px rgba(45,32,18,.25);
+  display:flex;
+  flex-direction:column;
+}
+.paper-card .card-text-zone{
+  flex:1;
+  overflow-y:auto;
+}
+.paper-card .ld{
+  font-family:'Special Elite',monospace;
+  font-size:0.65rem;
+  color:var(--wine);
+  margin-bottom:6px;
+}
+.paper-card p{
+  font-size:0.92rem;
+  line-height:1.6;
+  white-space:pre-wrap;
+  word-break:break-word;
+}
+.paper-stamp-on-paper{
+  position:absolute;
+  top:14px;
+  right:16px;
+  width:40px;
+  height:48px;
+  object-fit:cover;
+  border-radius:2px;
+  box-shadow:0 2px 6px rgba(0,0,0,0.25);
+  transform:rotate(3deg);
+  z-index:4;
+}
+.paper-corner-accent{
+  position:absolute;
+  top:-12px;
+  right:-10px;
+  width:58px;
+  opacity:0.9;
+  transform:rotate(8deg);
+  pointer-events:none;
+}
+
+/* Color Schemes for Paper Styles */
+.style-classic {
+  background:#f7ecd8;
+  box-shadow:0 10px 24px rgba(45,32,18,.25), inset 0 0 0 6px #f7ecd8, inset 0 0 0 8px #b89a63;
+  color:#3b2a1a;
+}
+.style-rose {
+  background:#f3e6de;
+  box-shadow:0 10px 24px rgba(45,32,18,.25), inset 0 0 0 6px #f3e6de, inset 0 0 0 8px #b58066;
+  color:#5c3826;
+}
+.style-pink {
+  background:linear-gradient(160deg,#f6dfe3,#f0cdd4);
+  box-shadow:0 10px 24px rgba(45,32,18,.25), inset 0 0 0 6px #f6dfe3, inset 0 0 0 8px #e9b8c2;
+  color:#5c3540;
+}
+.style-ink {
+  background:#e6d7b8;
+  box-shadow:0 10px 24px rgba(45,32,18,.25), inset 0 0 30px 8px #8a6a3f33, inset 0 0 0 6px #e6d7b8, inset 0 0 0 8px #8a6a3f;
+  color:#2b1f13;
+}
+
+.env-hint{
+  font-family:'Caveat',cursive;
+  font-size:1.2rem;
+  color:var(--ink-soft);
+  margin-top:14px;
+  text-align:center;
+}
+
+.status-line{
+  font-family:'Special Elite',monospace;
+  font-size:0.75rem;
+  color:var(--wine);
+  margin:14px 0 10px;
+  text-align:center;
+}
+.reply-section{
+  display:none;
+  width:100%;
+  margin-top:14px;
+  border-top:1.5px dashed #3b2a1a33;
+  padding-top:14px;
+  animation:fadeIn 0.5s ease;
+}
+@keyframes fadeIn { from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);} }
+
+.reactions{
+  display:flex;
+  gap:10px;
+  justify-content:center;
+  margin-bottom:12px;
+}
+.reactions button{
+  font-size:1.25rem;
+  background:var(--paper-light);
+  border:1.5px solid var(--ink);
+  border-radius:50%;
+  width:40px;
+  height:40px;
+  cursor:pointer;
+  transition:transform 0.2s ease;
+}
+.reactions button:hover, .reactions button:active{
+  transform:scale(1.15);
+}
+.reply-section textarea{
+  width:100%;
+  min-height:70px;
+  padding:10px;
+  border:1.5px solid var(--ink);
+  border-radius:4px;
+  background:var(--paper-light);
+  font-family:'Cormorant Garamond',serif;
+  font-size:0.95rem;
+  margin-bottom:10px;
+  resize:vertical;
+}
+.wbtn{
+  font-family:'Special Elite',monospace;
+  font-size:0.8rem;
+  background:var(--ink);
+  color:var(--paper-light);
+  border:none;
+  padding:11px 20px;
+  border-radius:4px;
+  cursor:pointer;
+  box-shadow:3px 3px 0 var(--wine);
+  width:100%;
+}
+.loading, .err{
+  text-align:center;
+  font-family:'Special Elite',monospace;
+  color:var(--ink-soft);
+  padding:40px;
+}
+
+.cta-box{
+  margin-top:24px;
+  text-align:center;
+  width:100%;
+  max-width:300px;
+}
+.cta-box p{
+  font-family:'Caveat',cursive;
+  font-size:1.15rem;
+  color:var(--ink-soft);
+  margin-bottom:10px;
+  line-height:1.3;
+}
+.cta-box a{
+  font-family:'Special Elite',monospace;
+  font-size:0.78rem;
+  background:var(--ink);
+  color:var(--paper-light);
+  border:none;
+  padding:10px 18px;
+  border-radius:4px;
+  text-decoration:none;
+  box-shadow:3px 3px 0 var(--wine);
+  display:inline-block;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="loadingMsg" class="loading">Membuka amplop...</div>
+  <div id="errMsg" class="err" style="display:none;">Surat nggak ketemu. Pastikan link/QR-nya benar.</div>
+
+  <div id="letterView" style="display:none; width:100%;">
+    <!-- Amplop dengan Prangko & Cap Lilin Asli dari Penulis -->
+    <div class="envelope-wrap" id="envelopeDemo">
+      <img class="front" src="assets/images/img_028.webp">
+      <img class="envelope-prangko" id="envPrangko" src="" style="display:none;">
+      <img class="envelope-wax" id="envWax" src="" style="display:none;">
+    </div>
+
+    <!-- Tampilan Surat Berdasarkan Tema Kertas yang Dipilih Penulis -->
+    <div class="scroll-letter" id="scrollLetter">
+      <div id="paperContent"></div>
+    </div>
+
+    <div class="env-hint" id="clickHint">— klik amplopnya untuk membuka —</div>
+
+    <div id="replySection" class="reply-section">
+      <div class="status-line" id="statusLine"></div>
+      <div class="reactions">
+        <button onclick="react('❤️ Terima kasih')">❤️</button>
+        <button onclick="react('🙏 Terharu')">🙏</button>
+        <button onclick="react('😊 Senang banget')">😊</button>
+        <button onclick="react('👍 Noted')">👍</button>
+      </div>
+      <textarea id="replyText" placeholder="Balas surat ini..."></textarea>
+      <button class="wbtn" onclick="sendReply()">Kirim Balasan</button>
+    </div>
+  </div>
+
+  <!-- ===== CTA PENERIMA ===== -->
+  <div class="cta-box">
+    <p>Ingin membalas dengan surat klasik beramplop lilin juga? ✒️</p>
+    <a href="index.html">Tulis Suratmu di Vintage Mail →</a>
+  </div>
+</div>
+
+<script src="js/supabaseClient.js"></script>
+<script>
+const params = new URLSearchParams(window.location.search);
+const token = params.get('t');
+let currentLetter = null;
+
+const PAPER_ACCENTS = {
+  rose: 'assets/images/img_034.webp',
+  ink: 'assets/images/img_026.webp'
+};
+
+async function init(){
+  if(!token){ showError(); return; }
+  const { data, error } = await supabaseClient.rpc('get_letter_by_token', { p_token: token });
+  if(error || !data || data.length===0){ showError(); return; }
+  currentLetter = data[0];
+  renderLetter(currentLetter);
+}
+
+function showError(){
+  document.getElementById('loadingMsg').style.display='none';
+  document.getElementById('errMsg').style.display='block';
+}
+
+function renderLetter(l){
+  document.getElementById('loadingMsg').style.display='none';
+  document.getElementById('letterView').style.display='block';
+
+  // 1. Set Prangko & Cap Lilin di Amplop
+  if(l.prangko_img){
+    const pEl = document.getElementById('envPrangko');
+    pEl.src = l.prangko_img;
+    pEl.style.display = 'block';
+  }
+  if(l.wax_img){
+    const wEl = document.getElementById('envWax');
+    wEl.src = l.wax_img;
+    wEl.style.display = 'block';
+  }
+
+  // 2. Render Kertas Surat Sesuai Style
+  const dateStr = new Date(l.created_at).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+  const paperContainer = document.getElementById('paperContent');
+  const style = l.paper_style || 'scroll';
+
+  if(style === 'scroll'){
+    paperContainer.innerHTML = `
+      <div class="scroll-inner">
+        <img class="scroll-bg" src="assets/images/img_040.webp">
+        <div class="scroll-text-zone">
+          <div class="ld">${dateStr}</div>
+          <div class="ld" style="margin-bottom:10px;">Untuk ${escapeHtml(l.recipient_name)}</div>
+          <p>${escapeHtml(l.body)}</p>
+        </div>
+      </div>`;
+  } else {
+    const accentSrc = PAPER_ACCENTS[style];
+    const accentHtml = accentSrc ? `<img class="paper-corner-accent" src="${accentSrc}">` : '';
+    const stampHtml = l.prangko_img ? `<img class="paper-stamp-on-paper" src="${l.prangko_img}">` : '';
+
+    paperContainer.innerHTML = `
+      <div class="paper-card style-${style}">
+        ${accentHtml}
+        ${stampHtml}
+        <div class="ld">${dateStr}</div>
+        <div class="ld" style="margin-bottom:12px;">Untuk ${escapeHtml(l.recipient_name)}</div>
+        <div class="card-text-zone">
+          <p>${escapeHtml(l.body)}</p>
+        </div>
+      </div>`;
+  }
+
+  document.getElementById('replyText').value = l.reply || '';
+  updateStatusLine(l);
+}
+
+function escapeHtml(s){
+  const d = document.createElement('div');
+  d.textContent = s || '';
+  return d.innerHTML;
+}
+
+function updateStatusLine(l){
+  const el = document.getElementById('statusLine');
+  if(l.reply){ el.textContent = '💬 Kamu udah balas surat ini'; }
+  else if(l.reaction){ el.textContent = '💬 Kamu bereaksi: ' + l.reaction; }
+  else { el.textContent = '👁️ Ditandai sudah dibaca'; }
+}
+
+document.getElementById('envelopeDemo').addEventListener('click', async function(){
+  this.classList.add('open');
+  document.getElementById('scrollLetter').classList.add('show');
+  document.getElementById('clickHint').style.display='none';
+  document.getElementById('replySection').style.display='block';
+  if(currentLetter && currentLetter.status !== 'read'){
+    await supabaseClient.rpc('mark_letter_read', { p_token: token });
+  }
+  updateStatusLine(currentLetter);
+});
+
+async function react(emoji){
+  await supabaseClient.rpc('reply_to_letter', { p_token: token, p_reply: null, p_reaction: emoji });
+  currentLetter.reaction = emoji;
+  updateStatusLine(currentLetter);
+}
+
+async function sendReply(){
+  const text = document.getElementById('replyText').value.trim();
+  if(!text){ alert('Tulis dulu balasannya.'); return; }
+  await supabaseClient.rpc('reply_to_letter', { p_token: token, p_reply: text, p_reaction: null });
+  currentLetter.reply = text;
+  updateStatusLine(currentLetter);
+  alert('Balasan terkirim!');
+}
+
+init();
+</script>
+
+</body>
+</html>

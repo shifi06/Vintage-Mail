@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vintage Mail — v5</title>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,500&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Caveat:wght@600;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabaseClient.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/api.js"></script>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- ===== AUTH GATE: nulis surat/todo/jurnal butuh login, ini muncul kalau belum ===== -->
+<!-- ===== AUTH GATE: nulis surat/todo/jurnal butuh login, modal muncul saat klik masuk/tulis surat ===== -->
+<div class="view-modal" id="authGate" style="z-index:300;">
+  <div class="view-modal-inner" style="max-width:360px; position:relative;">
+    <button class="modal-close" onclick="closeAuthModal()" title="Tutup" style="position:absolute; top:12px; right:14px; background:none; border:none; font-size:1.2rem; cursor:pointer; color:var(--ink-soft);">✕</button>
+    <h3 style="font-family:'Fraunces',serif; font-style:italic; text-align:center; margin-bottom:6px;">Vintage Mail</h3>
+    <p style="text-align:center; font-size:0.92rem; color:var(--ink-soft); margin-bottom:18px;">Login atau bikin akun buat mulai nulis surat, rencana, & jurnal.</p>
+    <input type="text" id="authName" placeholder="Nama (buat daftar akun baru)" class="wtext-input" style="margin-bottom:10px;">
+    <input type="email" id="authEmail" placeholder="Email" class="wtext-input" style="margin-bottom:10px;">
+    <div style="position:relative; margin-bottom:10px;">
+      <input type="password" id="authPassword" placeholder="Password" class="wtext-input" style="margin-bottom:0; padding-right:38px;">
+      <button type="button" id="togglePwBtn" onclick="togglePasswordVisibility()" style="position:absolute; right:8px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; font-size:1.1rem; color:var(--ink-soft); padding:2px 6px;" title="Tampilkan/Sembunyikan Password">👁️</button>
+    </div>
+    <p id="authError" style="color:var(--wine); font-size:0.82rem; text-align:center; min-height:18px; margin-bottom:8px;"></p>
+    <button class="wbtn" style="margin-bottom:10px; width:100%;" onclick="doSignIn()">Login</button>
+    <button class="wbtn ghost" style="margin-bottom:8px; width:100%;" onclick="doSignUp()">Daftar Akun Baru</button>
+    <button class="wbtn ghost" style="border:none; color:var(--ink-soft); font-size:0.75rem; width:100%; box-shadow:none;" onclick="closeAuthModal()">← Jelajahi Beranda Dulu</button>
+  </div>
+</div>
+
+<div class="roles">
+  <button class="role-btn active" data-page="home">🏠 Beranda</button>
+  <button class="role-btn auth-required" data-page="user" id="navRuangUser" style="display:none;">✒️ Ruang Penulis</button>
+  <button class="role-btn admin-required" data-page="admin" id="navPanelAdmin" style="display:none;">🗂️ Panel Admin</button>
+  <button class="role-btn guest-only" id="navLoginBtn" onclick="openAuthModal()" style="margin-left:auto;">✒️ Masuk / Daftar</button>
+  <button class="role-btn auth-required" id="navSignOutBtn" style="display:none; margin-left:auto;" onclick="doSignOut()">🚪 <span id="userEmailTag"></span> Keluar</button>
+</div>
+
+<!-- ============ HOME PAGE ============ -->
+<div class="page active" id="page-home">
+  <div class="float-layer">
+    <div class="framed tl"><img src="assets/images/img_002.webp"></div>
+    <div class="framed tr"><img src="assets/images/img_003.webp"></div>
+    <div class="wash-zone">
+      <img class="wash-bg" src="assets/images/img_004.webp">
+      
+    </div>
+    <div class="floatie slow" style="top:44.6%; left:26.3%; width:73px; --r:-5deg;"><img src="assets/images/img_005.webp" loading="lazy"></div>
+    <div class="floatie " style="top:95.4%; left:25.5%; width:56px; --r:8deg;"><img src="assets/images/img_006.webp" loading="lazy"></div>
+    <div class="floatie " style="top:51.3%; left:6.2%; width:52px; --r:-7deg;"><img src="assets/images/img_007.webp" loading="lazy"></div>
+    <div class="floatie slow" style="top:80.5%; left:18.0%; width:65px; --r:3deg;"><img src="assets/images/img_008.webp" loading="lazy"></div>
+    <div class="floatie " style="top:77.5%; left:22.2%; width:66px; --r:5deg;"><img src="assets/images/img_009.webp" loading="lazy"></div>
+    <div class="floatie " style="top:60.6%; left:4.1%; width:64px; --r:-7deg;"><img src="assets/images/img_010.webp" loading="lazy"></div>
+    <div class="floatie slow" style="top:74.1%; left:5.3%; width:73px; --r:-3deg;"><img src="assets/images/img_011.webp" loading="lazy"></div>
+    <div class="floatie " style="top:33.5%; left:15.1%; width:64px; --r:-2deg;"><img src="assets/images/img_002.webp" loading="lazy"></div>
+    <div class="floatie " style="top:34.6%; left:4.3%; width:55px; --r:-9deg;"><img src="assets/images/img_012.webp" loading="lazy"></div>
+    <div class="floatie slow" style="top:90.8%; left:3.9%; width:73px; --r:9deg;"><img src="assets/images/img_013.webp" loading="lazy"></div>
+    <div class="floatie " style="top:31.9%; left:22.0%; width:61px; --r:6deg;"><img src="assets/images/img_014.webp" loading="lazy"></div>
+    <div class="floatie " style="top:48.4%; left:16.4%; width:78px; --r:1deg;"><img src="assets/images/img_015.webp" loading="lazy"></div>
+    <div class="floatie slow" style="top:66.3%; left:23.6%; width:62px; --r:2deg;"><img src="assets/images/img_016.webp" loading="lazy"></div>
+    <div class="floatie " style="top:95.2%; left:16.5%; width:69px; --r:-8deg;"><img src="assets/images/img_017.webp" loading="lazy"></div>
+    <div class="floatie " style="top:62.6%; left:16.8%; width:57px; --r:-5deg;"><img src="assets/images/img_018.webp" loading="lazy"></div>
+    <div class="floatie slow" style="top:48.3%; left:82.5%; width:64px; --r:0deg;"><img src="assets/images/img_019.webp" loading="lazy"></div>
+    <div class="floatie " style="top:64.6%; left:94.4%; width:59px; --r:4deg;"><img src="assets/images/img_020.webp" loading="lazy"></div>
+    <div class="floatie " style="top:52.1%; left:73.9%; width:46px; --r:-2deg;"><img src="assets/images/img_021.webp" loading="lazy"></div>
+    <div class="floatie slow" style="top:96.0%; left:73.1%; width:72px; --r:5deg;"><img src="assets/images/img_022.webp" loading="lazy"></div>
+    <div class="floatie " style="top:89.7%; left:94.4%; width:57px; --r:-8deg;"><img src="assets/images/img_023.webp" loading="lazy"></div>
+    <div class="floatie " style="top:76.8%; left:77.0%; width:47px; --r:-9deg;"><img src="assets/images/img_024.webp" loading="lazy"></div>
+    <div class="floatie slow" style="top:62.1%; left:75.0%; width:61px; --r:-5deg;"><img src="assets/images/img_025.webp" loading="lazy"></div>
+    <div class="floatie " style="top:65.2%; left:84.4%; width:47px; --r:-8deg;"><img src="assets/images/img_026.webp" loading="lazy"></div>
+    <div class="floatie " style="top:31.2%; left:76.5%; width:51px; --r:-7deg;"><img src="assets/images/img_027.webp" loading="lazy"></div>
+    <div class="floatie slow" style="top:79.7%; left:96.1%; width:65px; --r:7deg;"><img src="assets/images/img_028.webp" loading="lazy"></div>
+    <div class="floatie " style="top:88.6%; left:85.7%; width:70px; --r:-6deg;"><img src="assets/images/img_029.webp" loading="lazy"></div>
+    <div class="floatie " style="top:45.6%; left:92.2%; width:57px; --r:8deg;"><img src="assets/images/img_030.webp" loading="lazy"></div>
+    <div class="floatie slow" style="top:31.0%; left:91.3%; width:56px; --r:-4deg;"><img src="assets/images/img_031.webp" loading="lazy"></div>
+    <div class="floatie " style="top:36.9%; left:82.7%; width:56px; --r:5deg;"><img src="assets/images/img_032.webp" loading="lazy"></div>
+    <div class="floatie " style="top:81.4%; left:82.5%; width:77px; --r:7deg;"><img src="assets/images/img_033.webp" loading="lazy"></div>
+  </div>
+  <div class="page-inner">
+    <header>
+      <div class="eyebrow">— sepucuk cerita, seuntai kenangan —</div>
+      <h1>Tulis surat & jurnal dengan rasa mesin ketik</h1>
+      <p class="sub">Vintage Mail adalah rumah kecil di internet untuk menulis surat sepanjang yang kamu mau, dan mencatat harimu — dengan nuansa vintage, klasik, dan hangat.</p>
+    </header>
+    <div class="mobile-strip"><div class="strip-item" style="width:52px;"><img src="assets/images/img_006.webp" loading="lazy"></div>
+      <div class="strip-item" style="width:52px;"><img src="assets/images/img_034.webp" loading="lazy"></div>
+      <div class="strip-item" style="width:52px;"><img src="assets/images/img_010.webp" loading="lazy"></div>
+      <div class="strip-item" style="width:52px;"><img src="assets/images/img_007.webp" loading="lazy"></div>
+      <div class="strip-item" style="width:52px;"><img src="assets/images/img_035.webp" loading="lazy"></div>
+      <div class="strip-item" style="width:52px;"><img src="assets/images/img_036.webp" loading="lazy"></div>
+      <div class="strip-item" style="width:52px;"><img src="assets/images/img_037.webp" loading="lazy"></div>
+      <div class="strip-item" style="width:52px;"><img src="assets/images/img_028.webp" loading="lazy"></div>
+      <div class="strip-item" style="width:52px;"><img src="assets/images/img_038.webp" loading="lazy"></div>
+      <div class="strip-item" style="width:52px;"><img src="assets/images/img_015.webp" loading="lazy"></div></div>
+    <div class="hero-art">
+      <img src="assets/images/img_027.webp">
+      <div class="hero-caption">— duduk, ambil secangkir teh, dan mulai menulis —</div>
+    </div>
+
+    <section>
+      <div class="section-head">
+        <div class="tag">Mulai dari sini</div>
+        <h2>Tiga hal yang bisa kamu lakukan hari ini</h2>
+      </div>
+      <div class="nav-cards">
+        <div class="nav-card" onclick="openUserView('surat')">
+          <img src="assets/images/img_028.webp">
+          <h3>Vintage Surat</h3>
+          <p>Tulis surat, pilih prangko, segel amplopnya, lalu kirim atau jadikan kode QR.</p>
+          <span class="nav-arrow">Mulai menulis →</span>
+        </div>
+        <div class="nav-card" onclick="openUserView('todo')">
+          <img src="assets/images/img_011.webp">
+          <h3>Rencana Besok</h3>
+          <p>Catat apa saja yang mau kamu kerjakan besok, centang satu-satu kalau sudah selesai.</p>
+          <span class="nav-arrow">Atur rencana →</span>
+        </div>
+        <div class="nav-card" onclick="openUserView('journal')">
+          <img src="assets/images/img_039.webp">
+          <h3>My Journey Today</h3>
+          <p>Ceritakan harimu, tersimpan rapi jadi kumpulan "buku" per bulan yang bisa dibuka lagi.</p>
+          <span class="nav-arrow">Tulis cerita →</span>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <div class="tag">Yang dilihat penerima</div>
+        <h2>Begini rasanya saat kode QR dipindai</h2>
+        <p>Klik amplopnya untuk lihat pratinjau.</p>
+      </div>
+      <div class="envelope-wrap" id="envelopeDemo">
+        <img class="front" src="assets/images/img_028.webp">
+      </div>
+      <div class="scroll-letter">
+        <div class="scroll-inner">
+          <img class="scroll-bg" src="assets/images/img_040.webp">
+          <div class="scroll-text-zone" id="scrollTextZone">
+            <div class="ld">Bogor, 07 Juli 2026</div>
+            <p>Untuk kamu,<br><br>Selamat ulang tahun. Semoga tahun ini kamu terus jadi orang yang hangat seperti biasanya. Terima kasih sudah selalu ada.</p>
+          </div>
+          <div class="scroll-fade" id="scrollFade"></div>
+          <div class="scroll-more-hint" id="scrollHint">▾ scroll buat baca lanjutannya</div>
+        </div>
+      </div>
+      <div class="env-hint">— klik amplopnya untuk membuka —</div>
+    </section>
+  </div>
+</div>
+
+<!-- ============ USER PAGE ============ -->
+<div class="page" id="page-user">
+  <div class="float-layer">
+    
+    
+  </div>
+  <div class="page-inner">
+    <header>
+      <div class="eyebrow">— ruang pribadimu —</div>
+      <h1 id="userPageTitle">Ruang User</h1>
+      <p class="sub" id="userPageSub">Tulis surat, atur rencana besok, dan simpan cerita harianmu — semuanya tersimpan di browser ini.</p>
+    </header>
+    <div class="mobile-strip"><div class="strip-item" style="width:52px;"><img src="assets/images/img_002.webp" loading="lazy"></div>
+      <div class="strip-item" style="width:52px;"><img src="assets/images/img_020.webp" loading="lazy"></div>
+      <div class="strip-item" style="width:52px;"><img src="assets/images/img_023.webp" loading="lazy"></div>
+      <div class="strip-item" style="width:52px;"><img src="assets/images/img_007.webp" loading="lazy"></div>
+      <div class="strip-item" style="width:52px;"><img src="assets/images/img_039.webp" loading="lazy"></div>
+      <div class="strip-item" style="width:52px;"><img src="assets/images/img_022.webp" loading="lazy"></div>
+      <div class="strip-item" style="width:52px;"><img src="assets/images/img_013.webp" loading="lazy"></div>
+      <div class="strip-item" style="width:52px;"><img src="assets/images/img_033.webp" loading="lazy"></div>
+      <div class="strip-item" style="width:52px;"><img src="assets/images/img_021.webp" loading="lazy"></div>
+      <div class="strip-item" style="width:52px;"><img src="assets/images/img_029.webp" loading="lazy"></div></div>
+
+    <div class="user-subnav">
+      <button class="usub-btn active" data-view="surat">✉️ Surat</button>
+      <button class="usub-btn" data-view="todo">📋 Rencana Besok</button>
+      <button class="usub-btn" data-view="journal">📖 My Journey Today</button>
+    </div>
+
+    <!-- ===== SURAT (compose flow) ===== -->
+    <section class="uview active" id="view-surat">
+      <div class="wizard" id="composeWizard">
+        <div class="wizard-steps">
+          <span class="wstep active" data-step="1">1 · Kertas & Tulis</span>
+          <span class="wstep" data-step="2">2 · Prangko</span>
+          <span class="wstep" data-step="3">3 · Cap Lilin</span>
+          <span class="wstep" data-step="4">4 · Amplop</span>
+          <span class="wstep" data-step="5">5 · Kirim</span>
+        </div>
+
+        <div class="wpane active" id="wpane-1">
+          <p class="wpane-hint" style="margin-bottom:10px;">Pilih kertas suratnya dulu.</p>
+          <div class="paper-picker" id="paperPicker">
+            <div class="paper-swatch swatch-scroll active" data-style="scroll">Gulungan</div>
+            <div class="paper-swatch swatch-classic" data-style="classic">Krem Klasik</div>
+            <div class="paper-swatch swatch-rose" data-style="rose">Mawar</div>
+            <div class="paper-swatch swatch-pink" data-style="pink">Pink Lembut</div>
+            <div class="paper-swatch swatch-ink" data-style="ink">Tinta & Bulu</div>
+          </div>
+          <label class="wlabel">Kepada</label>
+          <input type="text" id="letterTo" class="wtext-input" placeholder="Nama penerima...">
+          <div class="compose-scroll style-scroll" id="composeArea">
+            <img class="scroll-bg-img" src="assets/images/img_040.webp">
+            <img class="corner-accent" id="cornerAccent" src="" style="display:none">
+            <textarea id="letterBody" placeholder="Untuk kamu,&#10;&#10;Apa kabar hari ini? Aku mau cerita..." maxlength="2000"></textarea>
+          </div>
+          <div class="wnav"><span></span><button class="wbtn" onclick="wizardNext(1)">Lanjut pilih prangko →</button></div>
+        </div>
+
+        <div class="wpane" id="wpane-2">
+          <p class="wpane-hint">Pilih motif <strong>prangko</strong> — bakal ditempel di kertas suratnya & pojok depan amplop.</p>
+          <div class="stamp-picker" id="composePrangkoPicker"><div class="stamp-pick selected" data-img="assets/images/img_041.webp" data-label="Lily"><img src="assets/images/img_041.webp" loading="lazy"><span>Lily</span></div>
+        <div class="stamp-pick" data-img="assets/images/img_035.webp" data-label="Mawar"><img src="assets/images/img_035.webp" loading="lazy"><span>Mawar</span></div>
+        <div class="stamp-pick" data-img="assets/images/img_021.webp" data-label="Hati"><img src="assets/images/img_021.webp" loading="lazy"><span>Hati</span></div>
+        <div class="stamp-pick" data-img="assets/images/img_010.webp" data-label="Kuntum"><img src="assets/images/img_010.webp" loading="lazy"><span>Kuntum</span></div>
+        <div class="stamp-pick" data-img="assets/images/img_005.webp" data-label="Kucing"><img src="assets/images/img_005.webp" loading="lazy"><span>Kucing</span></div>
+        <div class="stamp-pick" data-img="assets/images/img_016.webp" data-label="Lavender"><img src="assets/images/img_016.webp" loading="lazy"><span>Lavender</span></div></div>
+          <div class="wnav"><button class="wbtn ghost" onclick="wizardBack(2)">← Kembali</button><button class="wbtn" onclick="wizardNext(2)">Lanjut pilih cap lilin →</button></div>
+        </div>
+
+        <div class="wpane" id="wpane-3">
+          <p class="wpane-hint">Pilih motif <strong>cap lilin</strong> — buat nyegel amplopnya di tengah.</p>
+          <div class="stamp-picker" id="composeWaxPicker"><div class="stamp-pick selected" data-img="assets/images/img_042.webp" data-label="Pinecone"><img src="assets/images/img_042.webp" loading="lazy"><span>Pinecone</span></div>
+        <div class="stamp-pick" data-img="assets/images/img_043.webp" data-label="Lily Klasik"><img src="assets/images/img_043.webp" loading="lazy"><span>Lily Klasik</span></div>
+        <div class="stamp-pick" data-img="assets/images/img_044.webp" data-label="Hati"><img src="assets/images/img_044.webp" loading="lazy"><span>Hati</span></div>
+        <div class="stamp-pick" data-img="assets/images/img_023.webp" data-label="Mawar"><img src="assets/images/img_023.webp" loading="lazy"><span>Mawar</span></div></div>
+          <div class="wnav"><button class="wbtn ghost" onclick="wizardBack(3)">← Kembali</button><button class="wbtn" onclick="wizardNext(3)">Lanjut ke amplop →</button></div>
+        </div>
+
+        <div class="wpane" id="wpane-4">
+          <p class="wpane-hint">Klik amplopnya buat nyegel pakai cap lilin yang kamu pilih.</p>
+          <div class="seal-stage">
+            <img class="seal-envelope" src="assets/images/img_028.webp">
+            <img class="seal-prangko-img" id="sealPrangkoImg" src="">
+            <img class="seal-stamp-img" id="sealStampImg" src="">
+          </div>
+          <button class="wbtn" id="sealBtn" onclick="sealLetter()">🕯️ Segel Surat</button>
+          <div class="wnav"><button class="wbtn ghost" onclick="wizardBack(4)">← Kembali</button><button class="wbtn" id="toStep5Btn" onclick="wizardNext(4)" disabled>Lanjut kirim →</button></div>
+        </div>
+
+        <div class="wpane" id="wpane-5">
+          <p class="wpane-hint">Pilih cara mengirim suratnya.</p>
+          <div class="send-options">
+            <div class="send-card" onclick="chooseSend('link')">
+              <div class="send-icon">🔗</div><h4>Kirim Langsung</h4><p>Dapat link buat dibagikan lewat WhatsApp atau Gmail.</p>
+            </div>
+            <div class="send-card" onclick="chooseSend('qr')">
+              <div class="send-icon">▦</div><h4>Jadikan Kode QR</h4><p>Kode QR asli, bisa di-scan langsung buat baca suratnya.</p>
+            </div>
+          </div>
+          <div id="sendResult"></div>
+          <div class="wnav"><button class="wbtn ghost" onclick="wizardBack(5)">← Kembali</button><span></span></div>
+        </div>
+
+        <div class="wpane" id="wpane-done">
+          <div class="done-box">
+            <div class="done-check">✓</div>
+            <h3>Surat tersimpan!</h3>
+            <p>Suratmu udah masuk ke daftar riwayat di bawah. Klik suratnya buat lihat status baca & balasannya.</p>
+            <button class="wbtn" onclick="resetWizard()">✎ Tulis surat lain</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="history-block">
+        <div class="hist-toolbar">
+          <input type="text" class="hist-search" id="letterSearch" placeholder="Cari surat (nama/isi)...">
+          <div class="hist-chips" id="letterChips">
+            <button class="chip active" data-range="all">Semua</button>
+            <button class="chip" data-range="week">Minggu ini</button>
+            <button class="chip" data-range="month">Bulan ini</button>
+          </div>
+          <input type="date" id="letterFrom" class="hist-date"> <span class="hist-to">s/d</span> <input type="date" id="letterTo2" class="hist-date">
+        </div>
+        <div id="letterList" class="letter-list"></div>
+      </div>
+
+      <!-- Status surat: preview + status baca/balasan. Membaca/membalas yang ASLI
+           terjadi di read.html oleh penerima lewat link/QR, bukan di sini. -->
+      <div class="view-modal" id="viewModalBackdrop">
+        <div class="view-modal-inner">
+          <button class="modal-close" onclick="closeViewModal()">✕</button>
+          <p class="wpane-hint" style="margin-bottom:14px;">Pratinjau surat & status baca.</p>
+          <div class="scroll-letter" id="viewScrollWrap" style="max-height:none; opacity:1;">
+            <div class="scroll-inner">
+              <img class="scroll-bg-img" src="assets/images/img_040.webp">
+              <img class="seal-prangko-img shown" id="viewPrangkoImg" style="top:4%; right:6%; width:15%;" src="">
+              <div class="scroll-text-zone">
+                <div class="ld" id="viewLetterDate"></div>
+                <div class="ld" id="viewLetterTo" style="margin-bottom:10px;"></div>
+                <p id="viewLetterBody"></p>
+              </div>
+            </div>
+          </div>
+          <div id="replySection" class="reply-section" style="display:none;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== RENCANA BESOK (todo) ===== -->
+    <section class="uview" id="view-todo">
+      <div class="add-form">
+        <input type="text" id="todoText" placeholder="Aktivitas buat besok...">
+        <select id="todoCategory"><option>Akademik</option><option>Personal</option><option>Kerja</option><option>Lainnya</option></select>
+        <input type="date" id="todoDate">
+        <button class="wbtn" onclick="addTodo()">+ Tambah</button>
+      </div>
+      <div class="hist-toolbar">
+        <input type="text" class="hist-search" id="todoSearch" placeholder="Cari aktivitas...">
+        <div class="hist-chips" id="todoChips">
+          <button class="chip active" data-range="all">Semua</button>
+          <button class="chip" data-range="today">Hari ini</button>
+          <button class="chip" data-range="week">Minggu ini</button>
+          <button class="chip" data-range="month">Bulan ini</button>
+        </div>
+        <input type="date" id="todoFrom" class="hist-date"> <span class="hist-to">s/d</span> <input type="date" id="todoTo" class="hist-date">
+      </div>
+      <div class="ledger">
+        <table>
+          <thead><tr><th>Tanggal</th><th>Aktivitas</th><th>Kategori</th><th>Status</th><th></th></tr></thead>
+          <tbody id="todoTableBody"></tbody>
+        </table>
+      </div>
+      <p class="empty-note" id="todoEmpty">Belum ada rencana. Tambahin dulu di atas ✎</p>
+    </section>
+
+    <!-- ===== MY JOURNEY TODAY (journal) ===== -->
+    <section class="uview" id="view-journal">
+      <div class="add-form journal-add">
+        <input type="date" id="journalDate">
+        <textarea id="journalBody" placeholder="Apa yang terjadi hari ini?" rows="3"></textarea>
+        <button class="wbtn" onclick="addJournal()">Simpan Cerita</button>
+      </div>
+      <div class="hist-toolbar">
+        <input type="text" class="hist-search" id="journalSearch" placeholder="Cari cerita...">
+        <div class="hist-chips" id="journalChips">
+          <button class="chip active" data-range="all">Semua</button>
+          <button class="chip" data-range="week">Minggu ini</button>
+          <button class="chip" data-range="month">Bulan ini</button>
+          <button class="chip" data-range="year">Tahun ini</button>
+        </div>
+        <input type="date" id="journalFrom" class="hist-date"> <span class="hist-to">s/d</span> <input type="date" id="journalTo" class="hist-date">
+      </div>
+      <div id="journalShelf" class="journal-shelf"></div>
+      <div id="journalEntries" class="journal-entries"></div>
+      <p class="empty-note" id="journalEmpty">Belum ada cerita. Mulai tulis hari ini ✎</p>
+    </section>
+  </div>
+</div>
+
+<!-- ============ ADMIN PAGE ============ -->
+<div class="page" id="page-admin">
+  <div class="float-layer">
+    <div class="floatie slow" style="top:51.9%; left:9.1%; width:60px; --r:-7deg;"><img src="assets/images/img_045.webp" loading="lazy"></div>
+    <div class="floatie " style="top:51.4%; left:18.2%; width:46px; --r:-8deg;"><img src="assets/images/img_044.webp" loading="lazy"></div>
+    <div class="floatie " style="top:73.2%; left:22.4%; width:43px; --r:-6deg;"><img src="assets/images/img_039.webp" loading="lazy"></div>
+    <div class="floatie slow" style="top:86.7%; left:5.4%; width:65px; --r:3deg;"><img src="assets/images/img_046.webp" loading="lazy"></div>
+    <div class="floatie " style="top:88.3%; left:16.3%; width:67px; --r:1deg;"><img src="assets/images/img_041.webp" loading="lazy"></div>
+    <div class="floatie " style="top:68.2%; left:16.6%; width:54px; --r:-2deg;"><img src="assets/images/img_047.webp" loading="lazy"></div>
+    <div class="floatie slow" style="top:30.6%; left:15.3%; width:46px; --r:-4deg;"><img src="assets/images/img_048.webp" loading="lazy"></div>
+    <div class="floatie " style="top:15.2%; left:24.5%; width:48px; --r:-1deg;"><img src="assets/images/img_043.webp" loading="lazy"></div>
+    <div class="floatie " style="top:36.8%; left:25.9%; width:48px; --r:1deg;"><img src="assets/images/img_049.webp" loading="lazy"></div>
+    <div class="floatie slow" style="top:12.2%; left:8.0%; width:58px; --r:-1deg;"><img src="assets/images/img_050.webp" loading="lazy"></div>
+    <div class="floatie " style="top:56.9%; left:22.0%; width:46px; --r:-1deg;"><img src="assets/images/img_003.webp" loading="lazy"></div>
+    <div class="floatie " style="top:72.9%; left:7.0%; width:62px; --r:2deg;"><img src="assets/images/img_036.webp" loading="lazy"></div>
+    <div class="floatie slow" style="top:19.8%; left:17.0%; width:56px; --r:-1deg;"><img src="assets/images/img_042.webp" loading="lazy"></div>
+    <div class="floatie " style="top:28.9%; left:8.4%; width:63px; --r:0deg;"><img src="assets/images/img_034.webp" loading="lazy"></div>
+    <div class="floatie " style="top:91.5%; left:22.3%; width:53px; --r:6deg;"><img src="assets/images/img_051.webp" loading="lazy"></div>
+    <div class="floatie slow" style="top:72.9%; left:84.1%; width:65px; --r:5deg;"><img src="assets/images/img_035.webp" loading="lazy"></div>
+    <div class="floatie " style="top:20.6%; left:92.3%; width:65px; --r:-3deg;"><img src="assets/images/img_038.webp" loading="lazy"></div>
+    <div class="floatie " style="top:50.1%; left:85.5%; width:54px; --r:-5deg;"><img src="assets/images/img_037.webp" loading="lazy"></div>
+    <div class="floatie slow" style="top:34.1%; left:85.9%; width:57px; --r:0deg;"><img src="assets/images/img_052.webp" loading="lazy"></div>
+    <div class="floatie " style="top:88.8%; left:77.8%; width:69px; --r:7deg;"><img src="assets/images/img_004.webp" loading="lazy"></div>
+  </div>
+  <div class="page-inner">
+    <header>
+      <div class="eyebrow">— dasbor pengelola —</div>
+      <h1>Panel Admin</h1>
+      <p class="sub">Ringkasan aktivitas seluruh pengguna Vintage Mail, dibungkus tetap dalam nuansa yang sama.</p>
+    </header>
+    <div class="mobile-strip"><div class="strip-item" style="width:52px;"><img src="assets/images/img_030.webp" loading="lazy"></div>
+      <div class="strip-item" style="width:52px;"><img src="assets/images/img_046.webp" loading="lazy"></div>
+      <div class="strip-item" style="width:52px;"><img src="assets/images/img_013.webp" loading="lazy"></div>
+      <div class="strip-item" style="width:52px;"><img src="assets/images/img_009.webp" loading="lazy"></div>
+      <div class="strip-item" style="width:52px;"><img src="assets/images/img_005.webp" loading="lazy"></div>
+      <div class="strip-item" style="width:52px;"><img src="assets/images/img_002.webp" loading="lazy"></div>
+      <div class="strip-item" style="width:52px;"><img src="assets/images/img_048.webp" loading="lazy"></div>
+      <div class="strip-item" style="width:52px;"><img src="assets/images/img_022.webp" loading="lazy"></div>
+      <div class="strip-item" style="width:52px;"><img src="assets/images/img_012.webp" loading="lazy"></div>
+      <div class="strip-item" style="width:52px;"><img src="assets/images/img_026.webp" loading="lazy"></div></div>
+
+    <section>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="num" id="statTotalUsers">—</div><div class="lbl">Total Penulis</div></div>
+        <div class="stat-card"><div class="num" id="statTotalLetters">—</div><div class="lbl">Surat Terkirim</div></div>
+        <div class="stat-card"><div class="num" id="statReadLetters">—</div><div class="lbl">Surat Dibaca</div></div>
+        <div class="stat-card"><div class="num" id="statTotalJournals">—</div><div class="lbl">Jurnal Ditulis</div></div>
+        <div class="stat-card"><div class="num" id="statTotalTodos">—</div><div class="lbl">Rencana Besok</div></div>
+      </div>
+      <div style="text-align:center; margin-top:20px;">
+        <button class="wbtn ghost" onclick="loadAdminStats()" style="font-size:0.75rem; padding:8px 18px;">↻ Perbarui Statistik Platform</button>
+      </div>
+
+      <div class="admin-gallery">
+      <figure><img src="assets/images/img_048.webp" loading="lazy"><figcaption>Satchel Bag</figcaption></figure>
+      <figure><img src="assets/images/img_005.webp" loading="lazy"><figcaption>Stamp Cat</figcaption></figure>
+      <figure><img src="assets/images/img_022.webp" loading="lazy"><figcaption>Dog Portrait2</figcaption></figure>
+      <figure><img src="assets/images/img_034.webp" loading="lazy"><figcaption>Single Rose</figcaption></figure>
+      <figure><img src="assets/images/img_006.webp" loading="lazy"><figcaption>Wall Decor</figcaption></figure>
+      <figure><img src="assets/images/img_020.webp" loading="lazy"><figcaption>Vintage Couple</figcaption></figure>
+      </div>
+    </section>
+  </div>
+</div>
+
+<footer>
+  <p>Vintage Mail — dibuat dengan ✒ untuk siapa pun yang suka menulis surat.</p>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>
