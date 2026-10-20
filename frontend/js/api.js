@@ -30,12 +30,7 @@ createLetter: async function({ recipientName, body, paperStyle, prangkoImg, waxI
 },
 
 buildLetterLink: function(publicToken) {
-  let origin = window.location.origin;
-  // Jika dibuka lewat 127.0.0.1 / localhost di PC, otomatis konversi ke IP Wi-Fi PC (10.144.232.1)
-  // agar QR Code & Link bisa langsung dibuka dari HP tanpa error connection refused.
-  if (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost') {
-    origin = origin.replace(window.location.hostname, '10.144.232.1');
-  }
+  const origin = window.location.origin;
   const basePath = window.location.pathname.replace(/index\.html$/, '');
   return `${origin}${basePath}${basePath.endsWith('/') ? '' : '/'}read.html?t=${publicToken}`;
 },

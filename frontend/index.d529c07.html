@@ -1,0 +1,331 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kertas Panjang ΓÇö Vintage Mail</title>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,500&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Caveat:wght@600;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabaseClient.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/api.js"></script>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<div class="roles">
+  <button class="role-btn active" data-page="home">≡ƒÅá Beranda</button>
+  <button class="role-btn" data-page="user" id="navRuangUser">Γ£Æ∩╕Å Ruang User</button>
+  <button class="role-btn" data-page="admin" id="navPanelAdmin">≡ƒôü Panel Admin</button>
+</div>
+
+<!-- ============ HOME PAGE ============ -->
+<div class="page active" id="page-home">
+  <div class="float-layer">
+    <!-- Corner framed artwork matching Screenshot 2 -->
+    <div class="framed tl"><img src="assets/images/img_002.webp" alt="Cozy vintage room"></div>
+    <div class="framed tr"><img src="assets/images/img_003.webp" alt="Sleeping cat ornate gold frame"></div>
+    <div class="framed bl"><img src="assets/images/img_013.webp" alt="Lady reading vintage book"></div>
+    <div class="framed br"><img src="assets/images/img_052.webp" alt="Man playing guitar"></div>
+
+    <!-- Floating stickers placed exactly like Screenshot 2 -->
+    <div class="floatie" style="top:9%; left:2.5%; width:44px;"><img src="assets/images/img_005.webp" loading="lazy"></div>
+    <div class="floatie" style="top:22%; left:6.5%; width:38px;"><img src="assets/images/img_044.webp" loading="lazy"></div>
+    <div class="floatie" style="top:35%; left:2.8%; width:42px;"><img src="assets/images/img_020.webp" loading="lazy"></div>
+    <div class="floatie" style="top:49%; left:6.2%; width:46px;"><img src="assets/images/img_026.webp" loading="lazy"></div>
+    <div class="floatie" style="top:65%; left:5.5%; width:54px;"><img src="assets/images/img_036.webp" loading="lazy"></div>
+    <div class="floatie" style="top:80%; left:2.8%; width:64px;"><img src="assets/images/img_038.webp" loading="lazy"></div>
+    <div class="floatie" style="top:84%; left:14.8%; width:58px;"><img src="assets/images/img_039.webp" loading="lazy"></div>
+
+    <div class="floatie" style="top:8%; left:24.5%; width:48px;"><img src="assets/images/img_034.webp" loading="lazy"></div>
+    <div class="floatie" style="top:16%; left:33.5%; width:52px;"><img src="assets/images/img_048.webp" loading="lazy"></div>
+    <div class="floatie" style="top:32%; left:27.5%; width:44px;"><img src="assets/images/img_010.webp" loading="lazy"></div>
+    <div class="floatie" style="top:40%; left:19.5%; width:38px;"><img src="assets/images/img_020.webp" loading="lazy"></div>
+    <div class="floatie" style="top:49%; left:26.5%; width:40px;"><img src="assets/images/img_034.webp" loading="lazy"></div>
+    <div class="floatie" style="top:69%; left:21.5%; width:48px;"><img src="assets/images/img_048.webp" loading="lazy"></div>
+    <div class="floatie" style="top:81%; left:29.5%; width:54px;"><img src="assets/images/img_035.webp" loading="lazy"></div>
+
+    <!-- Right side stickers -->
+    <div class="floatie" style="top:8%; right:32.5%; width:45px;"><img src="assets/images/img_034.webp" loading="lazy"></div>
+    <div class="floatie" style="top:8%; right:25.0%; width:42px;"><img src="assets/images/img_021.webp" loading="lazy"></div>
+    <div class="floatie" style="top:20%; right:24.0%; width:44px;"><img src="assets/images/img_026.webp" loading="lazy"></div>
+    <div class="floatie" style="top:27%; right:31.0%; width:58px;"><img src="assets/images/img_028.webp" loading="lazy"></div>
+    <div class="floatie" style="top:37%; right:24.0%; width:48px;"><img src="assets/images/img_011.webp" loading="lazy"></div>
+    <div class="floatie" style="top:53%; right:32.0%; width:45px;"><img src="assets/images/img_025.webp" loading="lazy"></div>
+    <div class="floatie" style="top:56%; right:23.0%; width:48px;"><img src="assets/images/img_042.webp" loading="lazy"></div>
+    <div class="floatie" style="top:75%; right:28.0%; width:44px;"><img src="assets/images/img_045.webp" loading="lazy"></div>
+    <div class="floatie" style="top:82%; right:38.0%; width:45px;"><img src="assets/images/img_046.webp" loading="lazy"></div>
+
+    <div class="floatie" style="top:8%; right:15.5%; width:38px;"><img src="assets/images/img_020.webp" loading="lazy"></div>
+    <div class="floatie" style="top:10%; right:4.5%; width:48px;"><img src="assets/images/img_037.webp" loading="lazy"></div>
+    <div class="floatie" style="top:38%; right:5.5%; width:54px;"><img src="assets/images/img_028.webp" loading="lazy"></div>
+    <div class="floatie" style="top:44%; right:14.5%; width:40px;"><img src="assets/images/img_020.webp" loading="lazy"></div>
+    <div class="floatie" style="top:57%; right:7.0%; width:52px;"><img src="assets/images/img_033.webp" loading="lazy"></div>
+    <div class="floatie" style="top:63%; right:14.0%; width:44px;"><img src="assets/images/img_050.webp" loading="lazy"></div>
+    <div class="floatie" style="top:81%; right:7.0%; width:50px;"><img src="assets/images/img_046.webp" loading="lazy"></div>
+  </div>
+
+  <div class="page-inner">
+    <header>
+      <div class="eyebrow">ΓÇö sepasang cerita, seruntai kenangan ΓÇö</div>
+      <h1>Tulis surat & jurnal dengan rasa mesin ketik</h1>
+      <p class="sub">Kertas Panjang adalah rumah kecil di internet untuk menulis surat sepanjang yang kamu mau, dan mencatat harian ΓÇö dengan nuansa vintage, klasik, dan hangat.</p>
+    </header>
+
+    <div class="hero-art">
+      <img src="assets/images/img_027.webp" alt="Mesin ketik vintage">
+      <div class="hero-caption">ΓÇö duduk, ambil secangkir teh, dan mulai menulis ΓÇö</div>
+    </div>
+
+    <section>
+      <div class="section-head">
+        <div class="tag">DUA RUANG, SATU SEMANGAT</div>
+        <h2>Semua yang kamu butuhkan untuk merawat cerita</h2>
+      </div>
+      <div class="nav-cards">
+        <div class="nav-card" onclick="openUserView('surat')">
+          <img src="assets/images/img_028.webp" alt="Surat Mesin Ketik">
+          <h3>Surat Mesin Ketik</h3>
+          <p>Tulis di kertas panjang, kirim lewat WA/Gmail, atau jadi kode QR, siap ditempel di kado.</p>
+        </div>
+        <div class="nav-card" onclick="openUserView('journal')">
+          <img src="assets/images/img_047.webp" alt="Jurnal Harian">
+          <h3>Jurnal Harian</h3>
+          <p>Ceritakan harimu dan simpan penentu besok, tersusun rapi tiap hari.</p>
+        </div>
+        <div class="nav-card" onclick="openUserView('todo')">
+          <img src="assets/images/img_034.webp" alt="Buku Catatan Kegiatan">
+          <h3>Buku Catatan Kegiatan</h3>
+          <p>Kelola aktivitas atau belajar klasik, lengkap dengan riwayat mingguan.</p>
+        </div>
+        <div class="nav-card">
+          <img src="assets/images/img_006.webp" alt="Vibe Vintage Konsisten">
+          <h3>Vibe Vintage Konsisten</h3>
+          <p>Setiap sudut sistem dibuat dengan karakter klasik yang hangat.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <div class="tag">SIAP SELAMANYA TERHUBUNG</div>
+        <h2>Begini rasanya saat kode QR dipindai</h2>
+        <p>Klik amplopnya untuk lihat pratinjau.</p>
+      </div>
+      <div class="envelope-wrap" id="envelopeDemo">
+        <img class="front" src="assets/images/img_028.webp" alt="Amplop Vintage">
+      </div>
+      <div class="scroll-letter">
+        <div class="scroll-inner">
+          <img class="scroll-bg" src="assets/images/img_040.webp" alt="Gulungan Kertas">
+          <div class="scroll-text-zone" id="scrollTextZone">
+            <div class="ld">Bogor, 07 Juli 2026</div>
+            <p>Untuk kamu,<br><br>Selamat ulang tahun. Semoga tahun ini kamu terus jadi orang yang hangat seperti biasanya. Terima kasih sudah selalu ada.</p>
+          </div>
+          <div class="scroll-fade" id="scrollFade"></div>
+          <div class="scroll-more-hint" id="scrollHint">Γû╛ scroll buat baca lanjutannya</div>
+        </div>
+      </div>
+      <div class="env-hint">ΓÇö klik amplopnya untuk membuka ΓÇö</div>
+    </section>
+  </div>
+</div>
+
+<!-- ============ USER PAGE (RUANG USER) ============ -->
+<div class="page" id="page-user">
+  <div class="float-layer">
+    <!-- Left vertical column stickers matching Screenshot 3 -->
+    <div class="floatie" style="top:4%; left:3%; width:78px;"><img src="assets/images/img_028.webp" loading="lazy"></div>
+    <div class="floatie" style="top:16%; left:3.2%; width:74px;"><img src="assets/images/img_006.webp" loading="lazy"></div>
+    <div class="floatie" style="top:30%; left:3%; width:78px;"><img src="assets/images/img_046.webp" loading="lazy"></div>
+    <div class="floatie" style="top:46%; left:3%; width:72px;"><img src="assets/images/img_022.webp" loading="lazy"></div>
+    <div class="floatie" style="top:63%; left:3%; width:74px;"><img src="assets/images/img_028.webp" loading="lazy"></div>
+    <div class="floatie" style="top:78%; left:3.2%; width:78px;"><img src="assets/images/img_027.webp" loading="lazy"></div>
+
+    <!-- Inner left stickers -->
+    <div class="floatie" style="top:12%; left:14%; width:48px;"><img src="assets/images/img_020.webp" loading="lazy"></div>
+    <div class="floatie" style="top:8%; left:20%; width:42px;"><img src="assets/images/img_049.webp" loading="lazy"></div>
+    <div class="floatie" style="top:13%; left:26%; width:32px;"><img src="assets/images/img_005.webp" loading="lazy"></div>
+    <div class="floatie" style="top:21%; left:17%; width:46px;"><img src="assets/images/img_008.webp" loading="lazy"></div>
+    <div class="floatie" style="top:20%; left:23.5%; width:46px;"><img src="assets/images/img_015.webp" loading="lazy"></div>
+    <div class="floatie" style="top:26%; left:13%; width:44px;"><img src="assets/images/img_005.webp" loading="lazy"></div>
+    <div class="floatie" style="top:32%; left:24%; width:36px;"><img src="assets/images/img_008.webp" loading="lazy"></div>
+    <div class="floatie" style="top:35%; left:17%; width:44px;"><img src="assets/images/img_025.webp" loading="lazy"></div>
+
+    <!-- Right vertical column stickers matching Screenshot 3 -->
+    <div class="floatie" style="top:4%; right:4%; width:58px;"><img src="assets/images/img_050.webp" loading="lazy"></div>
+    <div class="floatie" style="top:17%; right:3%; width:90px;"><img src="assets/images/img_038.webp" loading="lazy"></div>
+    <div class="floatie" style="top:34%; right:3%; width:90px;"><img src="assets/images/img_022.webp" loading="lazy"></div>
+    <div class="floatie" style="top:47%; right:3%; width:88px;"><img src="assets/images/img_016.webp" loading="lazy"></div>
+    <div class="floatie" style="top:60%; right:3.5%; width:76px;"><img src="assets/images/img_037.webp" loading="lazy"></div>
+    <div class="floatie" style="top:78%; right:3%; width:82px;"><img src="assets/images/img_015.webp" loading="lazy"></div>
+
+    <!-- Inner right stickers -->
+    <div class="floatie" style="top:7%; right:19%; width:42px;"><img src="assets/images/img_036.webp" loading="lazy"></div>
+    <div class="floatie" style="top:17%; right:13%; width:46px;"><img src="assets/images/img_020.webp" loading="lazy"></div>
+    <div class="floatie" style="top:17%; right:21%; width:44px;"><img src="assets/images/img_042.webp" loading="lazy"></div>
+    <div class="floatie" style="top:26%; right:26%; width:45px;"><img src="assets/images/img_037.webp" loading="lazy"></div>
+    <div class="floatie" style="top:28%; right:19.5%; width:40px;"><img src="assets/images/img_035.webp" loading="lazy"></div>
+    <div class="floatie" style="top:36%; right:20.5%; width:38px;"><img src="assets/images/img_040.webp" loading="lazy"></div>
+    <div class="floatie" style="top:33%; right:15%; width:40px;"><img src="assets/images/img_015.webp" loading="lazy"></div>
+  </div>
+
+  <div class="page-inner">
+    <header>
+      <h1 id="userPageTitle">Buku Catatan Kegiatan</h1>
+      <p class="sub" id="userPageSub">Bukan checklist biasa ΓÇö tiap baris punya kolom lengkap kayak logbook kerja, dengan riwayat yang bisa difilter per minggu atau bulan.</p>
+    </header>
+
+    <section style="padding-top:10px; max-width:860px; margin:0 auto;">
+      <div class="ledger">
+        <table>
+          <thead>
+            <tr>
+              <th>NO</th>
+              <th>HARI</th>
+              <th>TANGGAL</th>
+              <th>KEGIATAN</th>
+              <th>KATEGORI</th>
+              <th>DURASI</th>
+              <th>SELESAI</th>
+            </tr>
+          </thead>
+          <tbody id="todoTableBody">
+            <tr>
+              <td>1</td>
+              <td>Jum'at</td>
+              <td>10 Jul</td>
+              <td>Praktik Backend API</td>
+              <td><span class="badge">Akademik</span></td>
+              <td>3 jam</td>
+              <td><div class="chk">Γ£ô</div></td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td>Jum'at</td>
+              <td>10 Jul</td>
+              <td>Laporan Final Technical Writer</td>
+              <td><span class="badge">Kerja</span></td>
+              <td>6 jam</td>
+              <td><div class="chk empty"></div></td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td>Kamis</td>
+              <td>9 Jul</td>
+              <td>Membaca VAPT Report</td>
+              <td><span class="badge">Personal</span></td>
+              <td>1 jam</td>
+              <td><div class="chk">Γ£ô</div></td>
+            </tr>
+            <tr>
+              <td>4</td>
+              <td>Kamis</td>
+              <td>9 Jul</td>
+              <td>Menulis jurnal harian</td>
+              <td><span class="badge">Personal</span></td>
+              <td>30 menit</td>
+              <td><div class="chk">Γ£ô</div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="section-head" style="margin-top:54px; margin-bottom:24px;">
+        <div class="tag">GALERI HIASAN RUANG USER</div>
+        <h2>Semua benda ini nemenin lu tulis</h2>
+      </div>
+      <div class="user-gallery">
+        <figure><img src="assets/images/img_011.webp" loading="lazy"><figcaption>Books Candle</figcaption></figure>
+        <figure><img src="assets/images/img_008.webp" loading="lazy"><figcaption>Hourglass</figcaption></figure>
+        <figure><img src="assets/images/img_028.webp" loading="lazy"><figcaption>Letters Stack</figcaption></figure>
+        <figure><img src="assets/images/img_004.webp" loading="lazy"><figcaption>Reading Nook</figcaption></figure>
+        <figure><img src="assets/images/img_042.webp" loading="lazy"><figcaption>Wax Seal Pinecone</figcaption></figure>
+        <figure><img src="assets/images/img_041.webp" loading="lazy"><figcaption>Gossip Lily</figcaption></figure>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ============ ADMIN PAGE (PANEL ADMIN) ============ -->
+<div class="page" id="page-admin">
+  <div class="float-layer">
+    <!-- Scattered floating stickers matching Screenshot 1 -->
+    <div class="floatie" style="top:10%; left:2.5%; width:44px;"><img src="assets/images/img_005.webp" loading="lazy"></div>
+    <div class="floatie" style="top:22%; left:6.5%; width:40px;"><img src="assets/images/img_044.webp" loading="lazy"></div>
+    <div class="floatie" style="top:35%; left:2.8%; width:42px;"><img src="assets/images/img_020.webp" loading="lazy"></div>
+    <div class="floatie" style="top:49%; left:6.2%; width:46px;"><img src="assets/images/img_026.webp" loading="lazy"></div>
+    <div class="floatie" style="top:58%; left:1.5%; width:40px;"><img src="assets/images/img_022.webp" loading="lazy"></div>
+    <div class="floatie" style="top:65%; left:5.5%; width:54px;"><img src="assets/images/img_036.webp" loading="lazy"></div>
+    <div class="floatie" style="top:80%; left:2.8%; width:64px;"><img src="assets/images/img_038.webp" loading="lazy"></div>
+    <div class="floatie" style="top:84%; left:14.8%; width:58px;"><img src="assets/images/img_039.webp" loading="lazy"></div>
+
+    <div class="floatie" style="top:8%; left:24.5%; width:48px;"><img src="assets/images/img_034.webp" loading="lazy"></div>
+    <div class="floatie" style="top:16%; left:33.5%; width:52px;"><img src="assets/images/img_048.webp" loading="lazy"></div>
+    <div class="floatie" style="top:21%; left:16.5%; width:50px;"><img src="assets/images/img_015.webp" loading="lazy"></div>
+    <div class="floatie" style="top:27%; left:24.5%; width:54px;"><img src="assets/images/img_011.webp" loading="lazy"></div>
+    <div class="floatie" style="top:33%; left:12.0%; width:40px;"><img src="assets/images/img_010.webp" loading="lazy"></div>
+    <div class="floatie" style="top:49%; left:24.5%; width:40px;"><img src="assets/images/img_034.webp" loading="lazy"></div>
+    <div class="floatie" style="top:53%; left:15.0%; width:44px;"><img src="assets/images/img_028.webp" loading="lazy"></div>
+    <div class="floatie" style="top:68%; left:18.5%; width:46px;"><img src="assets/images/img_048.webp" loading="lazy"></div>
+    <div class="floatie" style="top:81%; left:29.5%; width:54px;"><img src="assets/images/img_035.webp" loading="lazy"></div>
+
+    <!-- Right side stickers -->
+    <div class="floatie" style="top:8%; right:32.5%; width:45px;"><img src="assets/images/img_034.webp" loading="lazy"></div>
+    <div class="floatie" style="top:8%; right:25.0%; width:42px;"><img src="assets/images/img_021.webp" loading="lazy"></div>
+    <div class="floatie" style="top:20%; right:24.0%; width:44px;"><img src="assets/images/img_026.webp" loading="lazy"></div>
+    <div class="floatie" style="top:27%; right:31.0%; width:58px;"><img src="assets/images/img_028.webp" loading="lazy"></div>
+    <div class="floatie" style="top:37%; right:24.0%; width:48px;"><img src="assets/images/img_011.webp" loading="lazy"></div>
+    <div class="floatie" style="top:49%; right:26.0%; width:40px;"><img src="assets/images/img_050.webp" loading="lazy"></div>
+    <div class="floatie" style="top:57%; right:18.0%; width:46px;"><img src="assets/images/img_042.webp" loading="lazy"></div>
+    <div class="floatie" style="top:75%; right:28.0%; width:44px;"><img src="assets/images/img_045.webp" loading="lazy"></div>
+    <div class="floatie" style="top:82%; right:38.0%; width:45px;"><img src="assets/images/img_046.webp" loading="lazy"></div>
+
+    <div class="floatie" style="top:8%; right:15.5%; width:38px;"><img src="assets/images/img_020.webp" loading="lazy"></div>
+    <div class="floatie" style="top:10%; right:4.5%; width:48px;"><img src="assets/images/img_037.webp" loading="lazy"></div>
+    <div class="floatie" style="top:24%; right:17.5%; width:55px;"><img src="assets/images/img_042.webp" loading="lazy"></div>
+    <div class="floatie" style="top:24%; right:9.0%; width:44px;"><img src="assets/images/img_034.webp" loading="lazy"></div>
+    <div class="floatie" style="top:38%; right:5.5%; width:54px;"><img src="assets/images/img_028.webp" loading="lazy"></div>
+    <div class="floatie" style="top:44%; right:16.0%; width:40px;"><img src="assets/images/img_020.webp" loading="lazy"></div>
+    <div class="floatie" style="top:57%; right:19.0%; width:42px;"><img src="assets/images/img_033.webp" loading="lazy"></div>
+    <div class="floatie" style="top:57%; right:7.0%; width:50px;"><img src="assets/images/img_033.webp" loading="lazy"></div>
+    <div class="floatie" style="top:69%; right:12.0%; width:44px;"><img src="assets/images/img_050.webp" loading="lazy"></div>
+    <div class="floatie" style="top:81%; right:19.0%; width:48px;"><img src="assets/images/img_022.webp" loading="lazy"></div>
+    <div class="floatie" style="top:81%; right:7.0%; width:48px;"><img src="assets/images/img_046.webp" loading="lazy"></div>
+  </div>
+
+  <div class="page-inner">
+    <header>
+      <div class="eyebrow">ΓÇö dasbor pengelola ΓÇö</div>
+      <h1>Panel Admin</h1>
+      <p class="sub">Ringkasan aktivitas seluruh pengguna Kertas Panjang, dibungkus tetap dalam nuansa yang sama.</p>
+    </header>
+
+    <section style="padding-top:10px;">
+      <div class="stat-grid">
+        <div class="stat-card"><div class="num">1.284</div><div class="lbl">SURAT TERKIRIM</div></div>
+        <div class="stat-card"><div class="num">356</div><div class="lbl">JURNAL AKTIF</div></div>
+        <div class="stat-card"><div class="num">92</div><div class="lbl">KODE QR DIBUAT</div></div>
+        <div class="stat-card"><div class="num">4.7 Γÿà</div><div class="lbl">RATING PENGGUNA</div></div>
+      </div>
+
+      <div class="admin-gallery">
+        <figure><img src="assets/images/img_048.webp" loading="lazy"><figcaption>Satchel Bag</figcaption></figure>
+        <figure><img src="assets/images/img_005.webp" loading="lazy"><figcaption>Stamp Cat</figcaption></figure>
+        <figure><img src="assets/images/img_022.webp" loading="lazy"><figcaption>Dog Portrait2</figcaption></figure>
+        <figure><img src="assets/images/img_034.webp" loading="lazy"><figcaption>Single Rose</figcaption></figure>
+        <figure><img src="assets/images/img_006.webp" loading="lazy"><figcaption>Wall Decor</figcaption></figure>
+        <figure><img src="assets/images/img_020.webp" loading="lazy"><figcaption>Vintage Couple</figcaption></figure>
+      </div>
+    </section>
+  </div>
+</div>
+
+<footer>
+  <p>Kertas Panjang ΓÇö dibuat dengan Γ£Æ∩╕Å untuk siapa pun yang suka menulis surat.</p>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>
