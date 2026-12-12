@@ -1,0 +1,32 @@
+# ============================================================
+# Supabase CLI — konfigurasi fungsi Edge Vintage Mail
+# ------------------------------------------------------------
+# File ini hanya mengatur fungsi. Proyek database dikelola lewat
+# scripts/migrate.mjs (lihat docs/deploy.md), bukan `supabase db push`.
+#
+# Deploy:
+#   supabase functions deploy health  --no-verify-jwt
+#   supabase functions deploy letters admin account-delete --no-verify-jwt
+#   supabase functions deploy notify cron
+# ============================================================
+
+project_id = "vintage-mail"
+
+[functions.health]
+verify_jwt = false
+
+[functions.letters]
+verify_jwt = false
+
+[functions.admin]
+verify_jwt = false
+
+[functions.account-delete]
+verify_jwt = false
+
+# Notifikasi & cron memakai header service role / CRON_SECRET sendiri.
+[functions.notify]
+verify_jwt = false
+
+[functions.cron]
+verify_jwt = false

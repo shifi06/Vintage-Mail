@@ -4,8 +4,24 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sepucuk Surat — Vintage Mail</title>
+<meta name="description" content="Kamu menerima sepucuk surat klasik. Klik amplopnya untuk membuka.">
+<meta name="theme-color" content="#6E2A22">
+<!-- Konfigurasi Supabase (aman: hanya URL publik + anon key).
+     Isi setelah membuat project baru; jangan pernah taruh secret di sini.
+<meta name="vm-supabase-url"  content="https://<ref>.supabase.co">
+<meta name="vm-supabase-key"  content="sb_publishable_...">
+<meta name="vm-functions-url" content="https://<ref>.supabase.co/functions/v1">
+-->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Vintage Mail">
+<meta property="og:title" content="Sepucuk Surat untukmu — Vintage Mail">
+<meta property="og:description" content="Seseorang menulis surat klasik untukmu. Buka amplopnya.">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,500&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+<script src="js/validate.js"></script>
 <style>
 :root{
   --paper:#EADDBB; --paper-light:#F5ECD4; --ink:#3B2A1A; --ink-soft:#5c452c;
@@ -334,6 +350,9 @@ body{
 
     <div class="env-hint" id="clickHint">— klik amplopnya untuk membuka —</div>
 
+    <div id="threadSection" class="thread-section" style="display:none;"></div>
+    <div id="attachmentSection" class="attachment-section" style="display:none;"></div>
+
     <div id="replySection" class="reply-section">
       <div class="status-line" id="statusLine"></div>
       <div class="reactions">
@@ -356,120 +375,261 @@ body{
 
 <script src="js/supabaseClient.js"></script>
 <script>
-const params = new URLSearchParams(window.location.search);
-const token = params.get('t');
-let currentLetter = null;
+(function () {
+  // Token dibaca dari fragment (#t=...) supaya tidak pernah terkirim ke
+  // server, tidak tercatat di log akses, dan tidak bocor lewat Referer.
+  // Link lama (?t=...) tetap didukung, lalu dirapikan ke bentuk fragment
+  // tanpa reload.
+  const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-const PAPER_ACCENTS = {
-  rose: 'assets/images/img_034.webp',
-  ink: 'assets/images/img_026.webp'
-};
+  function readToken() {
+    const hash = new URLSearchParams(String(window.location.hash || '').replace(/^#/, ''));
+    const fromHash = (hash.get('t') || '').trim();
+    if (fromHash) return fromHash;
 
-async function init(){
-  if(!token){ showError(); return; }
-  const { data, error } = await supabaseClient.rpc('get_letter_by_token', { p_token: token });
-  if(error || !data || data.length===0){ showError(); return; }
-  currentLetter = data[0];
-  renderLetter(currentLetter);
-}
-
-function showError(){
-  document.getElementById('loadingMsg').style.display='none';
-  document.getElementById('errMsg').style.display='block';
-}
-
-function renderLetter(l){
-  document.getElementById('loadingMsg').style.display='none';
-  document.getElementById('letterView').style.display='block';
-
-  // 1. Set Prangko & Cap Lilin di Amplop
-  if(l.prangko_img){
-    const pEl = document.getElementById('envPrangko');
-    pEl.src = l.prangko_img;
-    pEl.style.display = 'block';
-  }
-  if(l.wax_img){
-    const wEl = document.getElementById('envWax');
-    wEl.src = l.wax_img;
-    wEl.style.display = 'block';
+    const search = new URLSearchParams(window.location.search);
+    const legacy = (search.get('t') || '').trim();
+    if (legacy) {
+      try {
+        history.replaceState(null, '', window.location.pathname + '#t=' + encodeURIComponent(legacy));
+      } catch (e) { /* abaikan: browser lama / file:// */ }
+      return legacy;
+    }
+    return null;
   }
 
-  // 2. Render Kertas Surat Sesuai Style
-  const dateStr = new Date(l.created_at).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
-  const paperContainer = document.getElementById('paperContent');
-  const style = l.paper_style || 'scroll';
+  const token = readToken();
+  let currentLetter = null;
+  let opened = false;
 
-  if(style === 'scroll'){
-    paperContainer.innerHTML = `
-      <div class="scroll-inner">
-        <img class="scroll-bg" src="assets/images/img_040.webp">
-        <div class="scroll-text-zone">
-          <div class="ld">${dateStr}</div>
-          <div class="ld" style="margin-bottom:10px;">Untuk ${escapeHtml(l.recipient_name)}</div>
-          <p>${escapeHtml(l.body)}</p>
-        </div>
-      </div>`;
-  } else {
-    const accentSrc = PAPER_ACCENTS[style];
-    const accentHtml = accentSrc ? `<img class="paper-corner-accent" src="${accentSrc}">` : '';
-    const stampHtml = l.prangko_img ? `<img class="paper-stamp-on-paper" src="${l.prangko_img}">` : '';
+  const PAPER_ACCENTS = { rose: 'assets/images/img_034.webp', ink: 'assets/images/img_026.webp' };
 
-    paperContainer.innerHTML = `
-      <div class="paper-card style-${style}">
-        ${accentHtml}
-        ${stampHtml}
-        <div class="ld">${dateStr}</div>
-        <div class="ld" style="margin-bottom:12px;">Untuk ${escapeHtml(l.recipient_name)}</div>
-        <div class="card-text-zone">
-          <p>${escapeHtml(l.body)}</p>
-        </div>
-      </div>`;
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => Validate.esc(s);
+  const safeImg = (s) => Validate.safeImg(s);
+
+  function showError(kind) {
+    $('loadingMsg').style.display = 'none';
+    const err = $('errMsg');
+    const messages = {
+      not_found: 'Surat nggak ketemu. Pastikan link/QR-nya benar.',
+      expired: 'Link surat ini sudah kedaluwarsa.',
+      revoked: 'Link surat ini sudah dicabut oleh pengirim.',
+      exhausted: 'Surat ini sudah mencapai batas jumlah baca.',
+      not_yet: 'Surat ini belum bisa dibuka. Coba lagi nanti.',
+      rate_limited: 'Terlalu banyak percobaan membuka. Tunggu sebentar lalu coba lagi.',
+    };
+    err.textContent = messages[kind] || messages.not_found;
+    err.style.display = 'block';
   }
 
-  document.getElementById('replyText').value = l.reply || '';
-  updateStatusLine(l);
-}
-
-function escapeHtml(s){
-  const d = document.createElement('div');
-  d.textContent = s || '';
-  return d.innerHTML;
-}
-
-function updateStatusLine(l){
-  const el = document.getElementById('statusLine');
-  if(l.reply){ el.textContent = '💬 Kamu udah balas surat ini'; }
-  else if(l.reaction){ el.textContent = '💬 Kamu bereaksi: ' + l.reaction; }
-  else { el.textContent = '👁️ Ditandai sudah dibaca'; }
-}
-
-document.getElementById('envelopeDemo').addEventListener('click', async function(){
-  this.classList.add('open');
-  document.getElementById('scrollLetter').classList.add('show');
-  document.getElementById('clickHint').style.display='none';
-  document.getElementById('replySection').style.display='block';
-  if(currentLetter && currentLetter.status !== 'read'){
-    await supabaseClient.rpc('mark_letter_read', { p_token: token });
+  async function rpc(name, args) {
+    const { data, error } = await supabaseClient.rpc(name, args);
+    if (error) {
+      const code = String(error.code || '');
+      if (code === 'PGRST202' || code === '42883') return { __missing: true };
+      throw error;
+    }
+    return data;
   }
-  updateStatusLine(currentLetter);
-});
 
-async function react(emoji){
-  await supabaseClient.rpc('reply_to_letter', { p_token: token, p_reply: null, p_reaction: emoji });
-  currentLetter.reaction = emoji;
-  updateStatusLine(currentLetter);
-}
+  async function loadLetter() {
+    if (!token || !UUID_RE.test(token)) { showError('not_found'); return; }
 
-async function sendReply(){
-  const text = document.getElementById('replyText').value.trim();
-  if(!text){ alert('Tulis dulu balasannya.'); return; }
-  await supabaseClient.rpc('reply_to_letter', { p_token: token, p_reply: text, p_reaction: null });
-  currentLetter.reply = text;
-  updateStatusLine(currentLetter);
-  alert('Balasan terkirim!');
-}
+    let payload = await rpc('get_letter_by_token_v2', { p_token: token });
 
-init();
+    if (payload && payload.__missing) {
+      const rows = await rpc('get_letter_by_token', { p_token: token });
+      if (!rows || rows.length === 0) { showError('not_found'); return; }
+      const l = rows[0];
+      payload = {
+        letter: Object.assign({}, l, { sender_name: null, read_count: l.status === 'read' ? 1 : 0 }),
+        replies: l.reply ? [{ author_kind: 'recipient', body: l.reply, reaction: l.reaction, created_at: l.replied_at || l.created_at }] : [],
+      };
+    }
+
+    if (!payload || payload.error) { showError(payload && payload.error); return; }
+    if (!payload.letter) { showError('not_found'); return; }
+
+    currentLetter = payload.letter;
+    renderLetter(currentLetter, payload.replies || []);
+  }
+
+  function renderLetter(l, replies) {
+    $('loadingMsg').style.display = 'none';
+    $('letterView').style.display = 'block';
+
+    const stamp = safeImg(l.prangko_img);
+    const wax = safeImg(l.wax_img);
+    if (stamp) { $('envPrangko').src = stamp; $('envPrangko').style.display = 'block'; }
+    if (wax) { $('envWax').src = wax; $('envWax').style.display = 'block'; }
+
+    const dateStr = Validate.formatDate(l.created_at);
+    const style = ['scroll', 'classic', 'rose', 'pink', 'ink'].includes(l.paper_style) ? l.paper_style : 'scroll';
+    const senderHtml = l.sender_name ? '<div class="ld sender-line">Dari ' + esc(l.sender_name) + '</div>' : '';
+    const subjectHtml = l.subject ? '<div class="ld subject-line">' + esc(l.subject) + '</div>' : '';
+    const bodyHtml = esc(l.body).replace(/\n/g, '<br>');
+    const container = $('paperContent');
+
+    if (style === 'scroll') {
+      container.innerHTML =
+        '<div class="scroll-inner">' +
+          '<img class="scroll-bg" src="assets/images/img_040.webp" alt="">' +
+          '<div class="scroll-text-zone">' +
+            '<div class="ld">' + esc(dateStr) + '</div>' +
+            '<div class="ld" style="margin-bottom:10px;">Untuk ' + esc(l.recipient_name || 'Seseorang') + '</div>' +
+            senderHtml + subjectHtml +
+            '<p>' + bodyHtml + '</p>' +
+          '</div>' +
+        '</div>';
+    } else {
+      const accentSrc = PAPER_ACCENTS[style];
+      const accentHtml = accentSrc ? '<img class="paper-corner-accent" src="' + accentSrc + '" alt="">' : '';
+      const stampHtml = stamp ? '<img class="paper-stamp-on-paper" src="' + esc(stamp) + '" alt="">' : '';
+      container.innerHTML =
+        '<div class="paper-card style-' + style + '">' +
+          accentHtml + stampHtml +
+          '<div class="ld">' + esc(dateStr) + '</div>' +
+          '<div class="ld" style="margin-bottom:12px;">Untuk ' + esc(l.recipient_name || 'Seseorang') + '</div>' +
+          senderHtml + subjectHtml +
+          '<div class="card-text-zone"><p>' + bodyHtml + '</p></div>' +
+        '</div>';
+    }
+
+    renderThread(replies);
+    renderAttachment(l);
+    $('replyText').value = l.reply || '';
+    updateStatusLine(l);
+  }
+
+  function renderThread(replies) {
+    const box = $('threadSection');
+    if (!box) return;
+    const visible = (replies || []).filter((r) => r.body || r.reaction);
+    if (!visible.length) { box.style.display = 'none'; return; }
+    box.style.display = 'block';
+    box.innerHTML = '<h4>Balasan & reaksi</h4>' + visible.map((r) =>
+      '<div class="thread-item">' +
+        '<div class="thread-meta">' + esc(r.author_kind === 'sender' ? 'Pengirim' : 'Penerima') +
+        ' · ' + esc(Validate.timeAgo(r.created_at)) + '</div>' +
+        '<div class="thread-body">' + (r.body ? esc(r.body).replace(/\n/g, '<br>') : esc(r.reaction || '')) + '</div>' +
+      '</div>'
+    ).join('');
+  }
+
+  function renderAttachment(l) {
+    const box = $('attachmentSection');
+    if (!box) return;
+    const url = Validate.safeUrl(l.attachment_url);
+    if (!url) { box.style.display = 'none'; return; }
+    box.style.display = 'block';
+    const name = esc(l.attachment_name || 'Lampiran');
+    const isImage = /^image\//.test(l.attachment_type || '');
+    box.innerHTML = isImage
+      ? '<img src="' + esc(url) + '" alt="' + name + '" loading="lazy"><div class="attachment-meta">' + name + '</div>'
+      : '<a href="' + esc(url) + '" target="_blank" rel="noopener">📎 ' + name + '</a>';
+  }
+
+  function updateStatusLine(l) {
+    const el = $('statusLine');
+    if (l.reply || l.reaction) {
+      el.innerHTML = (l.reaction ? '<div>💬 Kamu bereaksi: ' + esc(l.reaction) + '</div>' : '') +
+                     (l.reply ? '<div>💬 Kamu sudah membalas surat ini</div>' : '');
+    } else {
+      el.textContent = '👁️ Surat ditandai sudah dibaca';
+    }
+  }
+
+  $('envelopeDemo').addEventListener('click', async function () {
+    this.classList.add('open');
+    $('scrollLetter').classList.add('show');
+    $('clickHint').style.display = 'none';
+    $('replySection').style.display = 'block';
+    if (opened || !currentLetter) return;
+    opened = true;
+    if (currentLetter.status !== 'read') {
+      try {
+        const res = await rpc('letter_action_v2', { p_token: token, p_action: 'read' });
+        if (res && res.__missing) {
+          await rpc('mark_letter_read', { p_token: token });
+        }
+        currentLetter.status = 'read';
+        currentLetter.read_count = (currentLetter.read_count || 0) + 1;
+      } catch (e) { /* diamkan; surat tetap terbaca */ }
+      updateStatusLine(currentLetter);
+    }
+  });
+
+  async function react(emoji) {
+    if (!currentLetter) return;
+    try {
+      const res = await rpc('letter_action_v2', { p_token: token, p_action: 'react', p_reaction: emoji });
+      if (res && res.__missing) {
+        await rpc('reply_to_letter', { p_token: token, p_reply: null, p_reaction: emoji });
+      } else if (res && res.error) {
+        alert(errorText(res.error));
+        return;
+      }
+      currentLetter.reaction = emoji;
+      updateStatusLine(currentLetter);
+      appendThread('reaction', emoji);
+    } catch (e) { alert('Gagal mengirim reaksi.'); }
+  }
+
+  async function sendReply() {
+    if (!currentLetter) return;
+    const text = Validate.multiline($('replyText').value, 2000);
+    if (!text) { alert('Tulis dulu balasannya.'); return; }
+    try {
+      const res = await rpc('letter_action_v2', { p_token: token, p_action: 'reply', p_body: text });
+      if (res && res.__missing) {
+        await rpc('reply_to_letter', { p_token: token, p_reply: text, p_reaction: null });
+      } else if (res && res.error) {
+        alert(errorText(res.error));
+        return;
+      }
+      currentLetter.reply = text;
+      updateStatusLine(currentLetter);
+      appendThread('reply', text);
+      $('replyText').value = '';
+      alert('Balasan terkirim!');
+    } catch (e) { alert('Gagal mengirim balasan.'); }
+  }
+
+  function errorText(code) {
+    return ({
+      rate_limited: 'Terlalu banyak percobaan. Coba lagi nanti.',
+      expired: 'Link surat sudah kedaluwarsa.',
+      revoked: 'Link surat sudah dicabut.',
+      exhausted: 'Batas baca sudah tercapai.',
+      bad_body: 'Balasan terlalu panjang atau kosong.',
+      bad_reaction: 'Reaksi tidak valid.',
+    })[code] || 'Terjadi kesalahan.';
+  }
+
+  function appendThread(kind, value) {
+    const box = $('threadSection');
+    box.style.display = 'block';
+    const item = document.createElement('div');
+    item.className = 'thread-item';
+    item.innerHTML = '<div class="thread-meta">Penerima · baru saja</div>' +
+      '<div class="thread-body">' + esc(value) + '</div>';
+    box.appendChild(item);
+  }
+
+  window.react = react;
+  window.sendReply = sendReply;
+
+  loadLetter().catch(function () { showError('not_found'); });
+})();
+</script>
+
+<script>
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    });
+  }
 </script>
 
 </body>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Vintage Mail">
+  <rect width="64" height="64" rx="12" fill="#EADDBB"/>
+  <rect x="8" y="16" width="48" height="32" rx="3" fill="#F5ECD4" stroke="#3B2A1A" stroke-width="2.5"/>
+  <path d="M9 18 L32 36 L55 18" fill="none" stroke="#3B2A1A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="32" cy="38" r="8" fill="#6E2A22"/>
+  <circle cx="32" cy="38" r="3.4" fill="#EADDBB"/>
+  <path d="M32 30.5 v3 M32 42.5 v3 M24.5 38 h3 M36.5 38 h3" stroke="#EADDBB" stroke-width="1.4" stroke-linecap="round"/>
+</svg>

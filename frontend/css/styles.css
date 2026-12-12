@@ -199,8 +199,10 @@ footer p{font-family:'Cormorant Garamond',serif; font-size:0.98rem; opacity:.85;
 .send-link-box textarea{width:100%; min-height:80px; padding:10px 12px; border:1.5px solid var(--ink); border-radius:4px; font-family:'Courier Prime',monospace; font-size:0.8rem; background:var(--paper); resize:vertical; line-height:1.5;}
 .share-row{display:flex; gap:10px; justify-content:center; flex-wrap:wrap;}
 .share-btn{font-family:'Special Elite',monospace; font-size:0.72rem; padding:8px 14px; border-radius:20px; border:1.2px solid var(--ink); background:var(--paper); cursor:pointer; text-decoration:none; color:var(--ink); display:inline-block;}
-#qrBox{display:flex; justify-content:center; margin:10px 0;}
-.qr-note{font-family:'Caveat',cursive; font-size:1rem; color:var(--ink-soft); text-align:center;}
+#qrBox, .qr-box{display:flex; justify-content:center; margin:10px 0;}
+.qr-frame{display:inline-flex; padding:12px; background:#F5ECD4; border:1.5px solid var(--ink); border-radius:6px; box-shadow:3px 4px 0 rgba(45,32,18,.18);}
+.qr-note{font-family:'Caveat',cursive; font-size:1rem; color:var(--ink-soft); text-align:center; margin-bottom:10px;}
+.qr-warn{font-family:'Courier Prime',monospace; font-size:0.72rem; color:var(--wine); background:#f5ecd4; border:1px dashed var(--wine); border-radius:4px; padding:8px 10px; margin:8px auto 12px; max-width:400px; text-align:left; line-height:1.45;}
 .done-box{text-align:center; padding:20px 0;}
 .done-check{width:56px; height:56px; border-radius:50%; background:var(--sage); color:var(--paper-light); font-size:1.8rem; display:flex; align-items:center; justify-content:center; margin:0 auto 14px;}
 .done-box h3{font-family:'Fraunces',serif; font-style:italic; font-size:1.4rem; margin-bottom:6px;}
@@ -282,4 +284,83 @@ input[type=date]{color-scheme:light;}
 @media (max-width:640px){
   .compose-scroll{max-width:300px;}
   .letter-item .li-body{max-width:160px;}
+}
+/* =====================================================================
+   Vintage Mail — komponen v2 (toast, notifikasi, thread, admin, aksesibilitas)
+   ===================================================================== */
+
+/* --- Toast --- */
+.vm-toasts{position:fixed; right:16px; bottom:16px; z-index:500; display:flex; flex-direction:column; gap:8px; max-width:min(360px, calc(100vw - 32px));}
+.vm-toast{font-family:'Special Elite',monospace; font-size:0.78rem; line-height:1.45; padding:12px 14px; border-radius:6px; border:1.5px solid var(--ink); background:var(--paper-light); color:var(--ink); box-shadow:4px 4px 0 rgba(59,42,26,.25); opacity:0; transform:translateY(8px); transition:opacity .2s ease, transform .2s ease; cursor:pointer;}
+.vm-toast.show{opacity:1; transform:translateY(0);}
+.vm-toast-ok{border-color:var(--sage); box-shadow:4px 4px 0 rgba(85,96,58,.35);}
+.vm-toast-error{border-color:var(--wine); color:var(--wine); box-shadow:4px 4px 0 rgba(110,42,34,.35);}
+.vm-toast-warn{border-color:var(--gold); color:var(--gold);}
+
+/* --- Skeleton --- */
+.vm-skeleton{height:64px; border-radius:6px; margin-bottom:10px; background:linear-gradient(90deg, #3b2a1a12 25%, #3b2a1a20 37%, #3b2a1a12 63%); background-size:400% 100%; animation:vm-shimmer 1.3s ease infinite;}
+@keyframes vm-shimmer{0%{background-position:100% 0;}100%{background-position:0 0;}}
+
+/* --- Status tambahan --- */
+.li-status.expired{background:#3b2a1a14; border:1px dashed var(--ink-soft); color:var(--ink-soft);}
+.li-status.revoked{background:var(--wine); border:1px solid var(--wine); color:var(--paper-light);}
+.li-status.scheduled{background:#93672a22; border:1px solid var(--gold); color:var(--gold);}
+.li-subject{font-family:'Fraunces',serif; font-style:italic; font-size:0.95rem; margin:2px 0; color:var(--wine);}
+.hist-count{font-family:'Special Elite',monospace; font-size:0.68rem; color:var(--ink-soft); text-align:center; margin-bottom:8px;}
+
+/* --- Notifikasi --- */
+#navNotifBtn{padding:10px 14px; max-width:64px; margin-left:auto;}
+.notif-panel{display:none; position:fixed; top:52px; right:14px; width:min(340px, calc(100vw - 28px)); max-height:60vh; overflow-y:auto; background:var(--paper-light); border:1.5px solid var(--ink); border-radius:6px; box-shadow:6px 6px 0 rgba(59,42,26,.28); z-index:400;}
+.notif-panel.show{display:block;}
+.notif-head{font-family:'Special Elite',monospace; font-size:0.75rem; padding:10px 14px; border-bottom:1px solid #3b2a1a33; background:var(--ink); color:var(--paper-light); position:sticky; top:0;}
+.notif-item{padding:10px 14px; border-bottom:1px solid #3b2a1a1a; cursor:pointer; font-size:0.92rem;}
+.notif-item:last-child{border-bottom:none;}
+.notif-item.unread{background:#93672a14;}
+.notif-item:hover{background:#3b2a1a0d;}
+.notif-time{font-family:'Special Elite',monospace; font-size:0.62rem; color:var(--ink-soft); margin-top:3px;}
+
+/* --- Thread & lampiran (halaman penerima) --- */
+.thread-section, .attachment-section{margin-top:18px; padding:16px; background:var(--paper-light); border:1.5px solid var(--ink); border-radius:6px; width:100%;}
+.thread-section h4{font-family:'Fraunces',serif; font-style:italic; margin-bottom:10px; font-size:1rem;}
+.thread-item{padding:8px 0; border-top:1px dashed #3b2a1a33;}
+.thread-item:first-of-type{border-top:none;}
+.thread-meta{font-family:'Special Elite',monospace; font-size:0.62rem; color:var(--ink-soft); margin-bottom:3px;}
+.thread-body{font-size:0.98rem; line-height:1.5;}
+.attachment-section img{max-width:100%; border:1.5px solid var(--ink); border-radius:4px;}
+.attachment-meta{font-family:'Special Elite',monospace; font-size:0.66rem; margin-top:6px; color:var(--ink-soft);}
+.attachment-section a{font-family:'Special Elite',monospace; font-size:0.75rem; color:var(--wine);}
+.sender-line{font-family:'Caveat',cursive; font-size:1.15rem; color:var(--wine);}
+.subject-line{font-family:'Fraunces',serif; font-style:italic; margin-bottom:8px;}
+
+/* --- Admin --- */
+.admin-panel-block{margin-top:32px;}
+.admin-panel-block .hist-toolbar{justify-content:flex-start;}
+.admin-actions{display:flex; gap:6px; flex-wrap:wrap;}
+.admin-actions .share-btn{padding:5px 10px; font-size:0.66rem; border-radius:14px;}
+.badge.banned{background:var(--wine); color:var(--paper-light); border-color:var(--wine);}
+
+/* --- Jurnal hapus --- */
+.journal-entry{position:relative;}
+.je-del{position:absolute; top:8px; right:8px; background:none; border:none; cursor:pointer; font-size:0.85rem; opacity:0; transition:opacity .15s;}
+.journal-entry:hover .je-del{opacity:.75;}
+
+/* --- Konfirmasi --- */
+.vm-confirm .view-modal-inner{background:var(--paper-light); border:1.5px solid var(--ink); box-shadow:6px 6px 0 rgba(59,42,26,.28);}
+
+/* --- Aksesibilitas --- */
+:focus-visible{outline:2.5px solid var(--gold); outline-offset:2px;}
+@media (prefers-reduced-motion: reduce){
+  .vm-toast, .vm-skeleton{transition:none; animation:none;}
+  html{scroll-behavior:auto;}
+}
+
+/* --- Cetak surat --- */
+@media print{
+  body{background:#fff; background-image:none;}
+  body::before{display:none;}
+  .roles, footer, .float-layer, .mobile-strip, .cta-box, .reply-section,
+  .thread-section, .attachment-section, #clickHint, #loadingMsg, .env-hint,
+  .vm-toasts, .notif-panel, .view-modal{display:none !important;}
+  .page-inner, .wrap{max-width:100%;}
+  .scroll-letter, .scroll-letter.show{opacity:1 !important; transform:none !important;}
 }

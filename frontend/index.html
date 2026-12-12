@@ -3,10 +3,23 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Vintage Mail — v5</title>
+<title>Vintage Mail — kirim surat klasik lewat link</title>
+<meta name="description" content="Tulis surat bergaya klasik, segel, lalu kirim lewat link atau QR. Penerima tidak butuh akun.">
+<meta name="theme-color" content="#6E2A22">
+<!-- Konfigurasi Supabase (aman: hanya URL publik + anon key).
+     Isi setelah membuat project baru; jangan pernah taruh secret di sini.
+<meta name="vm-supabase-url"  content="https://<ref>.supabase.co">
+<meta name="vm-supabase-key"  content="sb_publishable_...">
+<meta name="vm-functions-url" content="https://<ref>.supabase.co/functions/v1">
+-->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,500&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Caveat:wght@600;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+<script src="js/validate.js"></script>
+<script src="js/ui.js"></script>
 <script src="js/supabaseClient.js"></script>
 <script src="js/auth.js"></script>
 <script src="js/api.js"></script>
@@ -28,8 +41,10 @@
       <button type="button" id="togglePwBtn" onclick="togglePasswordVisibility()" style="position:absolute; right:8px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; font-size:1.1rem; color:var(--ink-soft); padding:2px 6px;" title="Tampilkan/Sembunyikan Password">👁️</button>
     </div>
     <p id="authError" style="color:var(--wine); font-size:0.82rem; text-align:center; min-height:18px; margin-bottom:8px;"></p>
+    <button class="wbtn" id="authSavePasswordBtn" style="display:none; margin-bottom:10px; width:100%;" onclick="doSaveNewPassword()">💾 Simpan Password</button>
     <button class="wbtn" style="margin-bottom:10px; width:100%;" onclick="doSignIn()">Login</button>
     <button class="wbtn ghost" style="margin-bottom:8px; width:100%;" onclick="doSignUp()">Daftar Akun Baru</button>
+    <button class="wbtn ghost" style="border:none; color:var(--wine); font-size:0.75rem; width:100%; box-shadow:none; margin-bottom:4px;" onclick="doForgotPassword()">Lupa password? Kirim link reset</button>
     <button class="wbtn ghost" style="border:none; color:var(--ink-soft); font-size:0.75rem; width:100%; box-shadow:none;" onclick="closeAuthModal()">← Jelajahi Beranda Dulu</button>
   </div>
 </div>
@@ -39,7 +54,12 @@
   <button class="role-btn auth-required" data-page="user" id="navRuangUser" style="display:none;">✒️ Ruang Penulis</button>
   <button class="role-btn admin-required" data-page="admin" id="navPanelAdmin" style="display:none;">🗂️ Panel Admin</button>
   <button class="role-btn guest-only" id="navLoginBtn" onclick="openAuthModal()" style="margin-left:auto;">✒️ Masuk / Daftar</button>
-  <button class="role-btn auth-required" id="navSignOutBtn" style="display:none; margin-left:auto;" onclick="doSignOut()">🚪 <span id="userEmailTag"></span> Keluar</button>
+  <button class="role-btn auth-required" id="navNotifBtn" style="display:none; margin-left:auto; position:relative;" onclick="toggleNotifPanel()" title="Notifikasi">🔔<span id="notifBadge" style="display:none; position:absolute; top:-4px; right:-4px; background:var(--wine); color:var(--paper-light); border-radius:10px; font-size:0.62rem; padding:1px 5px;">0</span></button>
+  <button class="role-btn auth-required" id="navSignOutBtn" style="display:none;" onclick="doSignOut()">🚪 <span id="userEmailTag"></span> Keluar</button>
+</div>
+<div id="notifPanel" class="notif-panel">
+  <div class="notif-head">🔔 Notifikasi</div>
+  <div id="notifList" class="notif-list"></div>
 </div>
 
 <!-- ============ HOME PAGE ============ -->
@@ -279,6 +299,7 @@
           </div>
           <input type="date" id="letterFrom" class="hist-date"> <span class="hist-to">s/d</span> <input type="date" id="letterTo2" class="hist-date">
         </div>
+        <div id="letterCount" class="hist-count"></div>
         <div id="letterList" class="letter-list"></div>
       </div>
 
@@ -403,9 +424,25 @@
         <div class="stat-card"><div class="num" id="statReadLetters">—</div><div class="lbl">Surat Dibaca</div></div>
         <div class="stat-card"><div class="num" id="statTotalJournals">—</div><div class="lbl">Jurnal Ditulis</div></div>
         <div class="stat-card"><div class="num" id="statTotalTodos">—</div><div class="lbl">Rencana Besok</div></div>
+        <div class="stat-card"><div class="num" id="statActiveLetters">—</div><div class="lbl">Link Aktif</div></div>
+        <div class="stat-card"><div class="num" id="statExpiredLetters">—</div><div class="lbl">Link Kedaluwarsa</div></div>
+        <div class="stat-card"><div class="num" id="statBannedUsers">—</div><div class="lbl">Akun Dibatasi</div></div>
       </div>
       <div style="text-align:center; margin-top:20px;">
         <button class="wbtn ghost" onclick="loadAdminStats()" style="font-size:0.75rem; padding:8px 18px;">↻ Perbarui Statistik Platform</button>
+      </div>
+
+      <div class="admin-panel-block">
+        <div class="hist-toolbar">
+          <h3 style="font-family:'Fraunces',serif; font-style:italic; margin-right:auto;">Kelola Penulis</h3>
+          <input type="text" class="hist-search" id="adminUserSearch" placeholder="Cari nama / email...">
+        </div>
+        <div class="ledger">
+          <table>
+            <thead><tr><th>Nama</th><th>Email</th><th>Role</th><th>Status</th><th>Aksi</th></tr></thead>
+            <tbody id="adminUsersBody"><tr><td colspan="5">Memuat…</td></tr></tbody>
+          </table>
+        </div>
       </div>
 
       <div class="admin-gallery">
@@ -425,5 +462,13 @@
 </footer>
 
 <script src="js/app.js"></script>
+<script>
+  // PWA: cache shell untuk kunjungan berikutnya (hanya di http/https).
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    });
+  }
+</script>
 </body>
 </html>
