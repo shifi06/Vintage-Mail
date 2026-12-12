@@ -1,22 +1,39 @@
 // ============================================================
 // Vintage Mail — Koneksi ke Supabase
+// ------------------------------------------------------------
+// URL & key diambil dari js/config.js (VM_CONFIG). Jangan hardcode
+// di file lain. Butuh config.js dimuat lebih dulu.
 // ============================================================
-// GANTI 2 nilai di bawah ini pakai punya project Supabase lu sendiri.
-// Ada di: Supabase Dashboard -> Project Settings -> API
-//   - "Project URL"                 -> SUPABASE_URL
-//   - "anon public" / "publishable" -> SUPABASE_ANON_KEY
-// ============================================================
-const SUPABASE_URL = "https://qhslirndrfysitvzjrnd.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_hKe6Qde4oGGafEW4ZifTSA_3C9l-PsN";
 
-// PENTING: variabelnya dinamain "supabaseClient", BUKAN "supabase" --
-// karena "supabase" itu udah dipake sama library-nya sendiri buat
-// nyimpen fungsi createClient. Kalau dinamain sama, bakal tabrakan
-// dan bikin .auth jadi undefined.
-let supabaseClient;
-if (typeof window.supabase === "undefined") {
-  alert("Gagal muat library Supabase. Cek koneksi internet kamu, lalu refresh halaman ini.");
-} else {
+(function () {
+  const cfg = window.VM_CONFIG;
+
+  const SUPABASE_URL =
+    (cfg && cfg.supabaseUrl) || 'https://qhslirndrfysitvzjrnd.supabase.co';
+  const SUPABASE_ANON_KEY =
+    (cfg && cfg.supabaseAnonKey) || 'sb_publishable_hKe6Qde4oGGafEW4ZifTSA_3C9l-PsN';
+
+  // Catatan: variabel dinamai "supabaseClient" (bukan "supabase") supaya
+  // tidak bentrok dengan objek library global.
+  window.supabaseClient = null;
+
+  if (typeof window.supabase === 'undefined') {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', function () {
+        if (typeof window.supabase === 'undefined' && window.UI) {
+          window.UI.error('Gagal memuat library Supabase. Cek koneksi internet lalu refresh.');
+        }
+      });
+    }
+    return;
+  }
+
   const { createClient } = window.supabase;
-  supabaseClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-}
+  window.supabaseClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true,
+    },
+  });
+})();

@@ -1,0 +1,26 @@
+{
+  "name": "Vintage Mail",
+  "short_name": "Vintage Mail",
+  "description": "Tulis surat klasik, segel, lalu kirim lewat link atau QR.",
+  "lang": "id",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#EADDBB",
+  "theme_color": "#6E2A22",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

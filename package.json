@@ -1,0 +1,22 @@
+{
+  "name": "vintage-mail",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Surat vintage: tulis, segel, kirim lewat link/QR — frontend statis + Supabase.",
+  "type": "module",
+  "scripts": {
+    "db:migrate": "node scripts/migrate.mjs",
+    "db:status": "node scripts/migrate.mjs --status",
+    "db:dry": "node scripts/migrate.mjs --dry-run",
+    "db:schema": "node scripts/build-schema.mjs",
+    "db:check": "node scripts/build-schema.mjs --check",
+    "test:db": "bash scripts/test-db.sh",
+    "serve": "python3 -m http.server 5501 --directory frontend",
+    "check:js": "node --check frontend/js/config.js && node --check frontend/js/validate.js && node --check frontend/js/ui.js && node --check frontend/js/supabaseClient.js && node --check frontend/js/auth.js && node --check frontend/js/api.js && node --check frontend/js/app.js && node --check frontend/sw.js",
+    "check:live": "node scripts/check-live.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT"
+}
