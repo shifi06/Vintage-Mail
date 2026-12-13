@@ -30,11 +30,14 @@ Deno.serve(async (req: Request) => {
     const result: Record<string, unknown> = { at: now };
 
     // 1) Surat terjadwal yang waktunya sudah tiba -> tandai terkirim.
+    // delivery_status dibatasi CHECK ke none/queued/sent/failed, jadi surat
+    // terjadwal baru bernilai 'none' atau 'queued' sampai dipromosikan.
     const { data: promoted, error: promoteErr } = await admin
       .from('letters')
       .update({ delivery_status: 'sent', sent_at: now })
+      .not('scheduled_at', 'is', null)
       .lte('scheduled_at', now)
-      .in('delivery_status', ['scheduled', 'pending'])
+      .in('delivery_status', ['none', 'queued'])
       .select('id');
     result.promoted = promoteErr ? 'skipped' : (promoted ?? []).length;
 
