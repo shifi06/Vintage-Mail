@@ -52,7 +52,7 @@ const VM_CONFIG = (function () {
     readPage: 'read.html',
     maxLetterLength: 2000,
     maxAttachmentBytes: 5 * 1024 * 1024,
-    supportEmail: 'halo@vintagemail.example',
+    supportEmail: 'shifi.amaliazein06@gmail.com',
   };
 })();
 
