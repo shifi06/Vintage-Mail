@@ -9,9 +9,9 @@
   const cfg = window.VM_CONFIG;
 
   const SUPABASE_URL =
-    (cfg && cfg.supabaseUrl) || 'https://qhslirndrfysitvzjrnd.supabase.co';
+    (cfg && cfg.supabaseUrl) || 'https://ttfdkvcsktxpbevosoqn.supabase.co';
   const SUPABASE_ANON_KEY =
-    (cfg && cfg.supabaseAnonKey) || 'sb_publishable_hKe6Qde4oGGafEW4ZifTSA_3C9l-PsN';
+    (cfg && cfg.supabaseAnonKey) || 'sb_publishable_QBTTNI_IwPzFOBurxSCsBg_BBS4RG2T';
 
   // Catatan: variabel dinamai "supabaseClient" (bukan "supabase") supaya
   // tidak bentrok dengan objek library global.

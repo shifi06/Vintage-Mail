@@ -12,7 +12,8 @@
 // PENTING: file ini hanya boleh berisi URL publik + anon (publishable) key.
 // JANGAN pernah menaruh service role key, RESEND_API_KEY, atau CRON_SECRET
 // di sini — semuanya hanya hidup sebagai secret Edge Functions.
-// Nilai default di bawah adalah project lama; ganti lewat <meta> saat deploy.
+// Nilai default di bawah menunjuk project produksi vintage-mail; tetap bisa
+// dioverride lewat <meta> (mis. untuk staging) tanpa mengubah source.
 // ============================================================
 
 const VM_CONFIG = (function () {
@@ -24,12 +25,12 @@ const VM_CONFIG = (function () {
   const SUPABASE_URL =
     meta('vm-supabase-url') ||
     window.VM_SUPABASE_URL ||
-    'https://qhslirndrfysitvzjrnd.supabase.co';
+    'https://ttfdkvcsktxpbevosoqn.supabase.co';
 
   const SUPABASE_ANON_KEY =
     meta('vm-supabase-key') ||
     window.VM_SUPABASE_ANON_KEY ||
-    'sb_publishable_hKe6Qde4oGGafEW4ZifTSA_3C9l-PsN';
+    'sb_publishable_QBTTNI_IwPzFOBurxSCsBg_BBS4RG2T';
 
   // Base URL aplikasi (folder tempat index.html berada).
   const baseFromLocation = (() => {
